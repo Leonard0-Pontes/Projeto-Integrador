@@ -168,6 +168,7 @@ export type UsuarioWhereInput = {
     solicitacoes?: Prisma.SolicitacoesListRelationFilter;
     monitoria?: Prisma.MonitoriaListRelationFilter;
     user_materia?: Prisma.Usuario_DisciplinaListRelationFilter;
+    participantes_monitoria?: Prisma.Participante_MonitoriaListRelationFilter;
 };
 export type UsuarioOrderByWithRelationInput = {
     id?: Prisma.SortOrder;
@@ -184,6 +185,7 @@ export type UsuarioOrderByWithRelationInput = {
     solicitacoes?: Prisma.SolicitacoesOrderByRelationAggregateInput;
     monitoria?: Prisma.MonitoriaOrderByRelationAggregateInput;
     user_materia?: Prisma.Usuario_DisciplinaOrderByRelationAggregateInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaOrderByRelationAggregateInput;
 };
 export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
     id?: number;
@@ -203,6 +205,7 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
     solicitacoes?: Prisma.SolicitacoesListRelationFilter;
     monitoria?: Prisma.MonitoriaListRelationFilter;
     user_materia?: Prisma.Usuario_DisciplinaListRelationFilter;
+    participantes_monitoria?: Prisma.Participante_MonitoriaListRelationFilter;
 }, "id" | "email">;
 export type UsuarioOrderByWithAggregationInput = {
     id?: Prisma.SortOrder;
@@ -252,6 +255,7 @@ export type UsuarioCreateInput = {
     solicitacoes?: Prisma.SolicitacoesCreateNestedManyWithoutAlunoInput;
     monitoria?: Prisma.MonitoriaCreateNestedManyWithoutMonitorInput;
     user_materia?: Prisma.Usuario_DisciplinaCreateNestedManyWithoutUsuarioInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaCreateNestedManyWithoutAlunoInput;
 };
 export type UsuarioUncheckedCreateInput = {
     id?: number;
@@ -268,6 +272,7 @@ export type UsuarioUncheckedCreateInput = {
     solicitacoes?: Prisma.SolicitacoesUncheckedCreateNestedManyWithoutAlunoInput;
     monitoria?: Prisma.MonitoriaUncheckedCreateNestedManyWithoutMonitorInput;
     user_materia?: Prisma.Usuario_DisciplinaUncheckedCreateNestedManyWithoutUsuarioInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUncheckedCreateNestedManyWithoutAlunoInput;
 };
 export type UsuarioUpdateInput = {
     nome?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -283,6 +288,7 @@ export type UsuarioUpdateInput = {
     solicitacoes?: Prisma.SolicitacoesUpdateManyWithoutAlunoNestedInput;
     monitoria?: Prisma.MonitoriaUpdateManyWithoutMonitorNestedInput;
     user_materia?: Prisma.Usuario_DisciplinaUpdateManyWithoutUsuarioNestedInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUpdateManyWithoutAlunoNestedInput;
 };
 export type UsuarioUncheckedUpdateInput = {
     id?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -299,6 +305,7 @@ export type UsuarioUncheckedUpdateInput = {
     solicitacoes?: Prisma.SolicitacoesUncheckedUpdateManyWithoutAlunoNestedInput;
     monitoria?: Prisma.MonitoriaUncheckedUpdateManyWithoutMonitorNestedInput;
     user_materia?: Prisma.Usuario_DisciplinaUncheckedUpdateManyWithoutUsuarioNestedInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUncheckedUpdateManyWithoutAlunoNestedInput;
 };
 export type UsuarioCreateManyInput = {
     id?: number;
@@ -445,6 +452,18 @@ export type UsuarioUpdateOneRequiredWithoutUser_materiaNestedInput = {
     connect?: Prisma.UsuarioWhereUniqueInput;
     update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutUser_materiaInput, Prisma.UsuarioUpdateWithoutUser_materiaInput>, Prisma.UsuarioUncheckedUpdateWithoutUser_materiaInput>;
 };
+export type UsuarioCreateNestedOneWithoutParticipantes_monitoriaInput = {
+    create?: Prisma.XOR<Prisma.UsuarioCreateWithoutParticipantes_monitoriaInput, Prisma.UsuarioUncheckedCreateWithoutParticipantes_monitoriaInput>;
+    connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutParticipantes_monitoriaInput;
+    connect?: Prisma.UsuarioWhereUniqueInput;
+};
+export type UsuarioUpdateOneRequiredWithoutParticipantes_monitoriaNestedInput = {
+    create?: Prisma.XOR<Prisma.UsuarioCreateWithoutParticipantes_monitoriaInput, Prisma.UsuarioUncheckedCreateWithoutParticipantes_monitoriaInput>;
+    connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutParticipantes_monitoriaInput;
+    upsert?: Prisma.UsuarioUpsertWithoutParticipantes_monitoriaInput;
+    connect?: Prisma.UsuarioWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutParticipantes_monitoriaInput, Prisma.UsuarioUpdateWithoutParticipantes_monitoriaInput>, Prisma.UsuarioUncheckedUpdateWithoutParticipantes_monitoriaInput>;
+};
 export type UsuarioCreateWithoutSolicitacoesInput = {
     nome: string;
     email: string;
@@ -458,6 +477,7 @@ export type UsuarioCreateWithoutSolicitacoesInput = {
     atualizado_em: Date | string;
     monitoria?: Prisma.MonitoriaCreateNestedManyWithoutMonitorInput;
     user_materia?: Prisma.Usuario_DisciplinaCreateNestedManyWithoutUsuarioInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaCreateNestedManyWithoutAlunoInput;
 };
 export type UsuarioUncheckedCreateWithoutSolicitacoesInput = {
     id?: number;
@@ -473,6 +493,7 @@ export type UsuarioUncheckedCreateWithoutSolicitacoesInput = {
     atualizado_em: Date | string;
     monitoria?: Prisma.MonitoriaUncheckedCreateNestedManyWithoutMonitorInput;
     user_materia?: Prisma.Usuario_DisciplinaUncheckedCreateNestedManyWithoutUsuarioInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUncheckedCreateNestedManyWithoutAlunoInput;
 };
 export type UsuarioCreateOrConnectWithoutSolicitacoesInput = {
     where: Prisma.UsuarioWhereUniqueInput;
@@ -500,6 +521,7 @@ export type UsuarioUpdateWithoutSolicitacoesInput = {
     atualizado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     monitoria?: Prisma.MonitoriaUpdateManyWithoutMonitorNestedInput;
     user_materia?: Prisma.Usuario_DisciplinaUpdateManyWithoutUsuarioNestedInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUpdateManyWithoutAlunoNestedInput;
 };
 export type UsuarioUncheckedUpdateWithoutSolicitacoesInput = {
     id?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -515,6 +537,7 @@ export type UsuarioUncheckedUpdateWithoutSolicitacoesInput = {
     atualizado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     monitoria?: Prisma.MonitoriaUncheckedUpdateManyWithoutMonitorNestedInput;
     user_materia?: Prisma.Usuario_DisciplinaUncheckedUpdateManyWithoutUsuarioNestedInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUncheckedUpdateManyWithoutAlunoNestedInput;
 };
 export type UsuarioCreateWithoutMonitoriaInput = {
     nome: string;
@@ -529,6 +552,7 @@ export type UsuarioCreateWithoutMonitoriaInput = {
     atualizado_em: Date | string;
     solicitacoes?: Prisma.SolicitacoesCreateNestedManyWithoutAlunoInput;
     user_materia?: Prisma.Usuario_DisciplinaCreateNestedManyWithoutUsuarioInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaCreateNestedManyWithoutAlunoInput;
 };
 export type UsuarioUncheckedCreateWithoutMonitoriaInput = {
     id?: number;
@@ -544,6 +568,7 @@ export type UsuarioUncheckedCreateWithoutMonitoriaInput = {
     atualizado_em: Date | string;
     solicitacoes?: Prisma.SolicitacoesUncheckedCreateNestedManyWithoutAlunoInput;
     user_materia?: Prisma.Usuario_DisciplinaUncheckedCreateNestedManyWithoutUsuarioInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUncheckedCreateNestedManyWithoutAlunoInput;
 };
 export type UsuarioCreateOrConnectWithoutMonitoriaInput = {
     where: Prisma.UsuarioWhereUniqueInput;
@@ -571,6 +596,7 @@ export type UsuarioUpdateWithoutMonitoriaInput = {
     atualizado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     solicitacoes?: Prisma.SolicitacoesUpdateManyWithoutAlunoNestedInput;
     user_materia?: Prisma.Usuario_DisciplinaUpdateManyWithoutUsuarioNestedInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUpdateManyWithoutAlunoNestedInput;
 };
 export type UsuarioUncheckedUpdateWithoutMonitoriaInput = {
     id?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -586,6 +612,7 @@ export type UsuarioUncheckedUpdateWithoutMonitoriaInput = {
     atualizado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     solicitacoes?: Prisma.SolicitacoesUncheckedUpdateManyWithoutAlunoNestedInput;
     user_materia?: Prisma.Usuario_DisciplinaUncheckedUpdateManyWithoutUsuarioNestedInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUncheckedUpdateManyWithoutAlunoNestedInput;
 };
 export type UsuarioCreateWithoutUser_materiaInput = {
     nome: string;
@@ -600,6 +627,7 @@ export type UsuarioCreateWithoutUser_materiaInput = {
     atualizado_em: Date | string;
     solicitacoes?: Prisma.SolicitacoesCreateNestedManyWithoutAlunoInput;
     monitoria?: Prisma.MonitoriaCreateNestedManyWithoutMonitorInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaCreateNestedManyWithoutAlunoInput;
 };
 export type UsuarioUncheckedCreateWithoutUser_materiaInput = {
     id?: number;
@@ -615,6 +643,7 @@ export type UsuarioUncheckedCreateWithoutUser_materiaInput = {
     atualizado_em: Date | string;
     solicitacoes?: Prisma.SolicitacoesUncheckedCreateNestedManyWithoutAlunoInput;
     monitoria?: Prisma.MonitoriaUncheckedCreateNestedManyWithoutMonitorInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUncheckedCreateNestedManyWithoutAlunoInput;
 };
 export type UsuarioCreateOrConnectWithoutUser_materiaInput = {
     where: Prisma.UsuarioWhereUniqueInput;
@@ -642,6 +671,7 @@ export type UsuarioUpdateWithoutUser_materiaInput = {
     atualizado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     solicitacoes?: Prisma.SolicitacoesUpdateManyWithoutAlunoNestedInput;
     monitoria?: Prisma.MonitoriaUpdateManyWithoutMonitorNestedInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUpdateManyWithoutAlunoNestedInput;
 };
 export type UsuarioUncheckedUpdateWithoutUser_materiaInput = {
     id?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -657,16 +687,94 @@ export type UsuarioUncheckedUpdateWithoutUser_materiaInput = {
     atualizado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
     solicitacoes?: Prisma.SolicitacoesUncheckedUpdateManyWithoutAlunoNestedInput;
     monitoria?: Prisma.MonitoriaUncheckedUpdateManyWithoutMonitorNestedInput;
+    participantes_monitoria?: Prisma.Participante_MonitoriaUncheckedUpdateManyWithoutAlunoNestedInput;
+};
+export type UsuarioCreateWithoutParticipantes_monitoriaInput = {
+    nome: string;
+    email: string;
+    senha_hash: string;
+    funcao: $Enums.funcaoUsuario;
+    curso: string;
+    periodo: $Enums.periodos;
+    is_admin?: boolean;
+    ativo?: boolean;
+    criado_em: Date | string;
+    atualizado_em: Date | string;
+    solicitacoes?: Prisma.SolicitacoesCreateNestedManyWithoutAlunoInput;
+    monitoria?: Prisma.MonitoriaCreateNestedManyWithoutMonitorInput;
+    user_materia?: Prisma.Usuario_DisciplinaCreateNestedManyWithoutUsuarioInput;
+};
+export type UsuarioUncheckedCreateWithoutParticipantes_monitoriaInput = {
+    id?: number;
+    nome: string;
+    email: string;
+    senha_hash: string;
+    funcao: $Enums.funcaoUsuario;
+    curso: string;
+    periodo: $Enums.periodos;
+    is_admin?: boolean;
+    ativo?: boolean;
+    criado_em: Date | string;
+    atualizado_em: Date | string;
+    solicitacoes?: Prisma.SolicitacoesUncheckedCreateNestedManyWithoutAlunoInput;
+    monitoria?: Prisma.MonitoriaUncheckedCreateNestedManyWithoutMonitorInput;
+    user_materia?: Prisma.Usuario_DisciplinaUncheckedCreateNestedManyWithoutUsuarioInput;
+};
+export type UsuarioCreateOrConnectWithoutParticipantes_monitoriaInput = {
+    where: Prisma.UsuarioWhereUniqueInput;
+    create: Prisma.XOR<Prisma.UsuarioCreateWithoutParticipantes_monitoriaInput, Prisma.UsuarioUncheckedCreateWithoutParticipantes_monitoriaInput>;
+};
+export type UsuarioUpsertWithoutParticipantes_monitoriaInput = {
+    update: Prisma.XOR<Prisma.UsuarioUpdateWithoutParticipantes_monitoriaInput, Prisma.UsuarioUncheckedUpdateWithoutParticipantes_monitoriaInput>;
+    create: Prisma.XOR<Prisma.UsuarioCreateWithoutParticipantes_monitoriaInput, Prisma.UsuarioUncheckedCreateWithoutParticipantes_monitoriaInput>;
+    where?: Prisma.UsuarioWhereInput;
+};
+export type UsuarioUpdateToOneWithWhereWithoutParticipantes_monitoriaInput = {
+    where?: Prisma.UsuarioWhereInput;
+    data: Prisma.XOR<Prisma.UsuarioUpdateWithoutParticipantes_monitoriaInput, Prisma.UsuarioUncheckedUpdateWithoutParticipantes_monitoriaInput>;
+};
+export type UsuarioUpdateWithoutParticipantes_monitoriaInput = {
+    nome?: Prisma.StringFieldUpdateOperationsInput | string;
+    email?: Prisma.StringFieldUpdateOperationsInput | string;
+    senha_hash?: Prisma.StringFieldUpdateOperationsInput | string;
+    funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
+    curso?: Prisma.StringFieldUpdateOperationsInput | string;
+    periodo?: Prisma.EnumperiodosFieldUpdateOperationsInput | $Enums.periodos;
+    is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    atualizado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    solicitacoes?: Prisma.SolicitacoesUpdateManyWithoutAlunoNestedInput;
+    monitoria?: Prisma.MonitoriaUpdateManyWithoutMonitorNestedInput;
+    user_materia?: Prisma.Usuario_DisciplinaUpdateManyWithoutUsuarioNestedInput;
+};
+export type UsuarioUncheckedUpdateWithoutParticipantes_monitoriaInput = {
+    id?: Prisma.IntFieldUpdateOperationsInput | number;
+    nome?: Prisma.StringFieldUpdateOperationsInput | string;
+    email?: Prisma.StringFieldUpdateOperationsInput | string;
+    senha_hash?: Prisma.StringFieldUpdateOperationsInput | string;
+    funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
+    curso?: Prisma.StringFieldUpdateOperationsInput | string;
+    periodo?: Prisma.EnumperiodosFieldUpdateOperationsInput | $Enums.periodos;
+    is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+    criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    atualizado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    solicitacoes?: Prisma.SolicitacoesUncheckedUpdateManyWithoutAlunoNestedInput;
+    monitoria?: Prisma.MonitoriaUncheckedUpdateManyWithoutMonitorNestedInput;
+    user_materia?: Prisma.Usuario_DisciplinaUncheckedUpdateManyWithoutUsuarioNestedInput;
 };
 export type UsuarioCountOutputType = {
     solicitacoes: number;
     monitoria: number;
     user_materia: number;
+    participantes_monitoria: number;
 };
 export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     solicitacoes?: boolean | UsuarioCountOutputTypeCountSolicitacoesArgs;
     monitoria?: boolean | UsuarioCountOutputTypeCountMonitoriaArgs;
     user_materia?: boolean | UsuarioCountOutputTypeCountUser_materiaArgs;
+    participantes_monitoria?: boolean | UsuarioCountOutputTypeCountParticipantes_monitoriaArgs;
 };
 export type UsuarioCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.UsuarioCountOutputTypeSelect<ExtArgs> | null;
@@ -679,6 +787,9 @@ export type UsuarioCountOutputTypeCountMonitoriaArgs<ExtArgs extends runtime.Typ
 };
 export type UsuarioCountOutputTypeCountUser_materiaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     where?: Prisma.Usuario_DisciplinaWhereInput;
+};
+export type UsuarioCountOutputTypeCountParticipantes_monitoriaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.Participante_MonitoriaWhereInput;
 };
 export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
@@ -695,6 +806,7 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     solicitacoes?: boolean | Prisma.Usuario$solicitacoesArgs<ExtArgs>;
     monitoria?: boolean | Prisma.Usuario$monitoriaArgs<ExtArgs>;
     user_materia?: boolean | Prisma.Usuario$user_materiaArgs<ExtArgs>;
+    participantes_monitoria?: boolean | Prisma.Usuario$participantes_monitoriaArgs<ExtArgs>;
     _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["usuario"]>;
 export type UsuarioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -741,6 +853,7 @@ export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
     solicitacoes?: boolean | Prisma.Usuario$solicitacoesArgs<ExtArgs>;
     monitoria?: boolean | Prisma.Usuario$monitoriaArgs<ExtArgs>;
     user_materia?: boolean | Prisma.Usuario$user_materiaArgs<ExtArgs>;
+    participantes_monitoria?: boolean | Prisma.Usuario$participantes_monitoriaArgs<ExtArgs>;
     _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type UsuarioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {};
@@ -751,6 +864,7 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
         solicitacoes: Prisma.$SolicitacoesPayload<ExtArgs>[];
         monitoria: Prisma.$MonitoriaPayload<ExtArgs>[];
         user_materia: Prisma.$Usuario_DisciplinaPayload<ExtArgs>[];
+        participantes_monitoria: Prisma.$Participante_MonitoriaPayload<ExtArgs>[];
     };
     scalars: runtime.Types.Extensions.GetPayloadResult<{
         id: number;
@@ -819,6 +933,7 @@ export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends runtime.
     solicitacoes<T extends Prisma.Usuario$solicitacoesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$solicitacoesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SolicitacoesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     monitoria<T extends Prisma.Usuario$monitoriaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$monitoriaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonitoriaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     user_materia<T extends Prisma.Usuario$user_materiaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$user_materiaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$Usuario_DisciplinaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    participantes_monitoria<T extends Prisma.Usuario$participantes_monitoriaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$participantes_monitoriaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$Participante_MonitoriaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
     then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
     catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
     finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
@@ -966,6 +1081,17 @@ export type Usuario$user_materiaArgs<ExtArgs extends runtime.Types.Extensions.In
     take?: number;
     skip?: number;
     distinct?: Prisma.Usuario_DisciplinaScalarFieldEnum | Prisma.Usuario_DisciplinaScalarFieldEnum[];
+};
+export type Usuario$participantes_monitoriaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.Participante_MonitoriaSelect<ExtArgs> | null;
+    omit?: Prisma.Participante_MonitoriaOmit<ExtArgs> | null;
+    include?: Prisma.Participante_MonitoriaInclude<ExtArgs> | null;
+    where?: Prisma.Participante_MonitoriaWhereInput;
+    orderBy?: Prisma.Participante_MonitoriaOrderByWithRelationInput | Prisma.Participante_MonitoriaOrderByWithRelationInput[];
+    cursor?: Prisma.Participante_MonitoriaWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.Participante_MonitoriaScalarFieldEnum | Prisma.Participante_MonitoriaScalarFieldEnum[];
 };
 export type UsuarioDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.UsuarioSelect<ExtArgs> | null;

@@ -16,6 +16,7 @@ export declare const ModelName: {
     readonly Solicitacoes: "Solicitacoes";
     readonly Monitoria: "Monitoria";
     readonly Usuario_Disciplina: "Usuario_Disciplina";
+    readonly Participante_Monitoria: "Participante_Monitoria";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export declare const TransactionIsolationLevel: {
@@ -85,8 +86,16 @@ export declare const Usuario_DisciplinaScalarFieldEnum: {
     readonly disciplina_id: "disciplina_id";
     readonly funcao: "funcao";
     readonly criado_em: "criado_em";
+    readonly ativo: "ativo";
 };
 export type Usuario_DisciplinaScalarFieldEnum = (typeof Usuario_DisciplinaScalarFieldEnum)[keyof typeof Usuario_DisciplinaScalarFieldEnum];
+export declare const Participante_MonitoriaScalarFieldEnum: {
+    readonly monitoria_id: "monitoria_id";
+    readonly aluno_id: "aluno_id";
+    readonly ativo: "ativo";
+    readonly criado_em: "criado_em";
+};
+export type Participante_MonitoriaScalarFieldEnum = (typeof Participante_MonitoriaScalarFieldEnum)[keyof typeof Participante_MonitoriaScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";

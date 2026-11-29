@@ -89,7 +89,7 @@
                     ? corpo.message.join(' ')
                     : corpo.message || erro;
             } catch {
-                // Mantém a mensagem padrão se a resposta não tiver JSON.
+                erro = `Erro HTTP ${response.status}: a resposta de erro da API não continha JSON válido.`;
             }
             throw new Error(erro);
         }
@@ -177,7 +177,14 @@
         titulo.className = 'h5 card-title mb-0';
         titulo.textContent = monitoria.solicitacao?.assunto || `Monitoria #${monitoria.id}`;
         const status = document.createElement('span');
-        status.className = 'badge text-bg-primary';
+        status.className = 'badge';
+        if (monitoria.status === 'Concluida') {
+            status.classList.add('text-bg-success');
+        } else if (monitoria.status === 'Cancelada') {
+            status.classList.add('text-bg-danger');
+        } else {
+            status.classList.add('text-bg-primary');
+        }
         status.textContent = monitoria.status || 'Marcada';
         cabecalho.append(titulo, status);
         corpo.appendChild(cabecalho);
@@ -198,6 +205,11 @@
                 alert('Permita pop-ups para abrir os detalhes da solicitação.');
             }
         });
+        const cancelada = monitoria.status === 'Cancelada';
+        if (cancelada) {
+            card.classList.add('border-secondary');
+            titulo.classList.add('opacity-50');
+        }
         acoes.appendChild(botaoDetalhes);
         if (minhasMonitorias && monitoria.status === 'Marcada') {
             const botaoConcluir = document.createElement('button');

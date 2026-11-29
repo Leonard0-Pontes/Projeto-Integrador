@@ -5,9 +5,8 @@ export declare class SolicitacaoService {
     private readonly prisma;
     constructor(prisma: PrismaService);
     criar(dados: CriarSolicitacaoDto, userId: number): Promise<{
-        criado_em: Date;
-        atualizado_em: Date;
         id: number;
+        aluno_id: number;
         disciplina_id: number;
         assunto: string;
         descricao: string | null;
@@ -16,23 +15,23 @@ export declare class SolicitacaoService {
         preferencia_modal: import("src/generated/prisma/client").modalidadePref;
         preferencia_local: string | null;
         status: import("src/generated/prisma/client").statusSolicit;
-        aluno_id: number;
+        criado_em: Date;
+        atualizado_em: Date;
     }>;
     listar(userId: number, funcao: funcaoUsuario): Promise<({
-        disciplina: {
-            nome: string;
-            codigo: string;
-            id: number;
-        };
         aluno: {
-            nome: string;
             id: number;
             email: string;
+            nome: string;
+        };
+        disciplina: {
+            id: number;
+            nome: string;
+            codigo: string;
         };
     } & {
-        criado_em: Date;
-        atualizado_em: Date;
         id: number;
+        aluno_id: number;
         disciplina_id: number;
         assunto: string;
         descricao: string | null;
@@ -41,23 +40,23 @@ export declare class SolicitacaoService {
         preferencia_modal: import("src/generated/prisma/client").modalidadePref;
         preferencia_local: string | null;
         status: import("src/generated/prisma/client").statusSolicit;
-        aluno_id: number;
+        criado_em: Date;
+        atualizado_em: Date;
     })[]>;
     buscarPorId(id: number, userId: number, funcao: funcaoUsuario): Promise<{
-        disciplina: {
-            nome: string;
-            codigo: string;
-            id: number;
-        };
         aluno: {
-            nome: string;
             id: number;
             email: string;
+            nome: string;
+        };
+        disciplina: {
+            id: number;
+            nome: string;
+            codigo: string;
         };
     } & {
-        criado_em: Date;
-        atualizado_em: Date;
         id: number;
+        aluno_id: number;
         disciplina_id: number;
         assunto: string;
         descricao: string | null;
@@ -66,6 +65,7 @@ export declare class SolicitacaoService {
         preferencia_modal: import("src/generated/prisma/client").modalidadePref;
         preferencia_local: string | null;
         status: import("src/generated/prisma/client").statusSolicit;
-        aluno_id: number;
+        criado_em: Date;
+        atualizado_em: Date;
     }>;
 }

@@ -4,16 +4,16 @@ export declare class DisciplinaService {
     private readonly prisma;
     constructor(prisma: PrismaService);
     criar(dados: CriarDisciplinaDto): Promise<{
-        nome: string;
-        codigo: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-    }>;
-    listar(): Promise<{
+        ativo: boolean;
         nome: string;
         codigo: string;
+    }>;
+    listar(): Promise<{
         id: number;
+        nome: string;
+        codigo: string;
     }[]>;
 }

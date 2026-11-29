@@ -7,3 +7,4 @@ export type Disciplinas = Prisma.DisciplinasModel;
 export type Solicitacoes = Prisma.SolicitacoesModel;
 export type Monitoria = Prisma.MonitoriaModel;
 export type Usuario_Disciplina = Prisma.Usuario_DisciplinaModel;
+export type Participante_Monitoria = Prisma.Participante_MonitoriaModel;

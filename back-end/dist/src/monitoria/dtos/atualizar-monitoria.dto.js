@@ -41,7 +41,7 @@ __decorate([
     __metadata("design:type", String)
 ], AtualizarMonitoriaDto.prototype, "horario_fim", void 0);
 __decorate([
-    (0, class_validator_1.IsEnum)(enums_1.modalidadePref),
+    (0, class_validator_1.IsIn)([enums_1.modalidadePref.Presencial, enums_1.modalidadePref.Online]),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], AtualizarMonitoriaDto.prototype, "modalidade", void 0);

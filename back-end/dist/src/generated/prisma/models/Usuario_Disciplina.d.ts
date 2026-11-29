@@ -25,6 +25,7 @@ export type Usuario_DisciplinaMinAggregateOutputType = {
     disciplina_id: number | null;
     funcao: $Enums.funcaoUsuario | null;
     criado_em: Date | null;
+    ativo: boolean | null;
 };
 export type Usuario_DisciplinaMaxAggregateOutputType = {
     id: number | null;
@@ -32,6 +33,7 @@ export type Usuario_DisciplinaMaxAggregateOutputType = {
     disciplina_id: number | null;
     funcao: $Enums.funcaoUsuario | null;
     criado_em: Date | null;
+    ativo: boolean | null;
 };
 export type Usuario_DisciplinaCountAggregateOutputType = {
     id: number;
@@ -39,6 +41,7 @@ export type Usuario_DisciplinaCountAggregateOutputType = {
     disciplina_id: number;
     funcao: number;
     criado_em: number;
+    ativo: number;
     _all: number;
 };
 export type Usuario_DisciplinaAvgAggregateInputType = {
@@ -57,6 +60,7 @@ export type Usuario_DisciplinaMinAggregateInputType = {
     disciplina_id?: true;
     funcao?: true;
     criado_em?: true;
+    ativo?: true;
 };
 export type Usuario_DisciplinaMaxAggregateInputType = {
     id?: true;
@@ -64,6 +68,7 @@ export type Usuario_DisciplinaMaxAggregateInputType = {
     disciplina_id?: true;
     funcao?: true;
     criado_em?: true;
+    ativo?: true;
 };
 export type Usuario_DisciplinaCountAggregateInputType = {
     id?: true;
@@ -71,6 +76,7 @@ export type Usuario_DisciplinaCountAggregateInputType = {
     disciplina_id?: true;
     funcao?: true;
     criado_em?: true;
+    ativo?: true;
     _all?: true;
 };
 export type Usuario_DisciplinaAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -107,6 +113,7 @@ export type Usuario_DisciplinaGroupByOutputType = {
     disciplina_id: number;
     funcao: $Enums.funcaoUsuario;
     criado_em: Date;
+    ativo: boolean;
     _count: Usuario_DisciplinaCountAggregateOutputType | null;
     _avg: Usuario_DisciplinaAvgAggregateOutputType | null;
     _sum: Usuario_DisciplinaSumAggregateOutputType | null;
@@ -125,6 +132,7 @@ export type Usuario_DisciplinaWhereInput = {
     disciplina_id?: Prisma.IntFilter<"Usuario_Disciplina"> | number;
     funcao?: Prisma.EnumfuncaoUsuarioFilter<"Usuario_Disciplina"> | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFilter<"Usuario_Disciplina"> | Date | string;
+    ativo?: Prisma.BoolFilter<"Usuario_Disciplina"> | boolean;
     usuario?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>;
     disciplina?: Prisma.XOR<Prisma.DisciplinasScalarRelationFilter, Prisma.DisciplinasWhereInput>;
 };
@@ -134,6 +142,7 @@ export type Usuario_DisciplinaOrderByWithRelationInput = {
     disciplina_id?: Prisma.SortOrder;
     funcao?: Prisma.SortOrder;
     criado_em?: Prisma.SortOrder;
+    ativo?: Prisma.SortOrder;
     usuario?: Prisma.UsuarioOrderByWithRelationInput;
     disciplina?: Prisma.DisciplinasOrderByWithRelationInput;
 };
@@ -147,6 +156,7 @@ export type Usuario_DisciplinaWhereUniqueInput = Prisma.AtLeast<{
     disciplina_id?: Prisma.IntFilter<"Usuario_Disciplina"> | number;
     funcao?: Prisma.EnumfuncaoUsuarioFilter<"Usuario_Disciplina"> | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFilter<"Usuario_Disciplina"> | Date | string;
+    ativo?: Prisma.BoolFilter<"Usuario_Disciplina"> | boolean;
     usuario?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>;
     disciplina?: Prisma.XOR<Prisma.DisciplinasScalarRelationFilter, Prisma.DisciplinasWhereInput>;
 }, "id" | "usuario_id_disciplina_id">;
@@ -156,6 +166,7 @@ export type Usuario_DisciplinaOrderByWithAggregationInput = {
     disciplina_id?: Prisma.SortOrder;
     funcao?: Prisma.SortOrder;
     criado_em?: Prisma.SortOrder;
+    ativo?: Prisma.SortOrder;
     _count?: Prisma.Usuario_DisciplinaCountOrderByAggregateInput;
     _avg?: Prisma.Usuario_DisciplinaAvgOrderByAggregateInput;
     _max?: Prisma.Usuario_DisciplinaMaxOrderByAggregateInput;
@@ -171,10 +182,12 @@ export type Usuario_DisciplinaScalarWhereWithAggregatesInput = {
     disciplina_id?: Prisma.IntWithAggregatesFilter<"Usuario_Disciplina"> | number;
     funcao?: Prisma.EnumfuncaoUsuarioWithAggregatesFilter<"Usuario_Disciplina"> | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeWithAggregatesFilter<"Usuario_Disciplina"> | Date | string;
+    ativo?: Prisma.BoolWithAggregatesFilter<"Usuario_Disciplina"> | boolean;
 };
 export type Usuario_DisciplinaCreateInput = {
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
     usuario: Prisma.UsuarioCreateNestedOneWithoutUser_materiaInput;
     disciplina: Prisma.DisciplinasCreateNestedOneWithoutUser_materiaInput;
 };
@@ -184,10 +197,12 @@ export type Usuario_DisciplinaUncheckedCreateInput = {
     disciplina_id: number;
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
 };
 export type Usuario_DisciplinaUpdateInput = {
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     usuario?: Prisma.UsuarioUpdateOneRequiredWithoutUser_materiaNestedInput;
     disciplina?: Prisma.DisciplinasUpdateOneRequiredWithoutUser_materiaNestedInput;
 };
@@ -197,6 +212,7 @@ export type Usuario_DisciplinaUncheckedUpdateInput = {
     disciplina_id?: Prisma.IntFieldUpdateOperationsInput | number;
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 export type Usuario_DisciplinaCreateManyInput = {
     id?: number;
@@ -204,10 +220,12 @@ export type Usuario_DisciplinaCreateManyInput = {
     disciplina_id: number;
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
 };
 export type Usuario_DisciplinaUpdateManyMutationInput = {
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 export type Usuario_DisciplinaUncheckedUpdateManyInput = {
     id?: Prisma.IntFieldUpdateOperationsInput | number;
@@ -215,6 +233,7 @@ export type Usuario_DisciplinaUncheckedUpdateManyInput = {
     disciplina_id?: Prisma.IntFieldUpdateOperationsInput | number;
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 export type Usuario_DisciplinaListRelationFilter = {
     every?: Prisma.Usuario_DisciplinaWhereInput;
@@ -234,6 +253,7 @@ export type Usuario_DisciplinaCountOrderByAggregateInput = {
     disciplina_id?: Prisma.SortOrder;
     funcao?: Prisma.SortOrder;
     criado_em?: Prisma.SortOrder;
+    ativo?: Prisma.SortOrder;
 };
 export type Usuario_DisciplinaAvgOrderByAggregateInput = {
     id?: Prisma.SortOrder;
@@ -246,6 +266,7 @@ export type Usuario_DisciplinaMaxOrderByAggregateInput = {
     disciplina_id?: Prisma.SortOrder;
     funcao?: Prisma.SortOrder;
     criado_em?: Prisma.SortOrder;
+    ativo?: Prisma.SortOrder;
 };
 export type Usuario_DisciplinaMinOrderByAggregateInput = {
     id?: Prisma.SortOrder;
@@ -253,6 +274,7 @@ export type Usuario_DisciplinaMinOrderByAggregateInput = {
     disciplina_id?: Prisma.SortOrder;
     funcao?: Prisma.SortOrder;
     criado_em?: Prisma.SortOrder;
+    ativo?: Prisma.SortOrder;
 };
 export type Usuario_DisciplinaSumOrderByAggregateInput = {
     id?: Prisma.SortOrder;
@@ -338,6 +360,7 @@ export type Usuario_DisciplinaUncheckedUpdateManyWithoutDisciplinaNestedInput = 
 export type Usuario_DisciplinaCreateWithoutUsuarioInput = {
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
     disciplina: Prisma.DisciplinasCreateNestedOneWithoutUser_materiaInput;
 };
 export type Usuario_DisciplinaUncheckedCreateWithoutUsuarioInput = {
@@ -345,6 +368,7 @@ export type Usuario_DisciplinaUncheckedCreateWithoutUsuarioInput = {
     disciplina_id: number;
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
 };
 export type Usuario_DisciplinaCreateOrConnectWithoutUsuarioInput = {
     where: Prisma.Usuario_DisciplinaWhereUniqueInput;
@@ -376,10 +400,12 @@ export type Usuario_DisciplinaScalarWhereInput = {
     disciplina_id?: Prisma.IntFilter<"Usuario_Disciplina"> | number;
     funcao?: Prisma.EnumfuncaoUsuarioFilter<"Usuario_Disciplina"> | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFilter<"Usuario_Disciplina"> | Date | string;
+    ativo?: Prisma.BoolFilter<"Usuario_Disciplina"> | boolean;
 };
 export type Usuario_DisciplinaCreateWithoutDisciplinaInput = {
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
     usuario: Prisma.UsuarioCreateNestedOneWithoutUser_materiaInput;
 };
 export type Usuario_DisciplinaUncheckedCreateWithoutDisciplinaInput = {
@@ -387,6 +413,7 @@ export type Usuario_DisciplinaUncheckedCreateWithoutDisciplinaInput = {
     usuario_id: number;
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
 };
 export type Usuario_DisciplinaCreateOrConnectWithoutDisciplinaInput = {
     where: Prisma.Usuario_DisciplinaWhereUniqueInput;
@@ -414,10 +441,12 @@ export type Usuario_DisciplinaCreateManyUsuarioInput = {
     disciplina_id: number;
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
 };
 export type Usuario_DisciplinaUpdateWithoutUsuarioInput = {
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     disciplina?: Prisma.DisciplinasUpdateOneRequiredWithoutUser_materiaNestedInput;
 };
 export type Usuario_DisciplinaUncheckedUpdateWithoutUsuarioInput = {
@@ -425,22 +454,26 @@ export type Usuario_DisciplinaUncheckedUpdateWithoutUsuarioInput = {
     disciplina_id?: Prisma.IntFieldUpdateOperationsInput | number;
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 export type Usuario_DisciplinaUncheckedUpdateManyWithoutUsuarioInput = {
     id?: Prisma.IntFieldUpdateOperationsInput | number;
     disciplina_id?: Prisma.IntFieldUpdateOperationsInput | number;
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 export type Usuario_DisciplinaCreateManyDisciplinaInput = {
     id?: number;
     usuario_id: number;
     funcao: $Enums.funcaoUsuario;
     criado_em: Date | string;
+    ativo?: boolean;
 };
 export type Usuario_DisciplinaUpdateWithoutDisciplinaInput = {
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
     usuario?: Prisma.UsuarioUpdateOneRequiredWithoutUser_materiaNestedInput;
 };
 export type Usuario_DisciplinaUncheckedUpdateWithoutDisciplinaInput = {
@@ -448,12 +481,14 @@ export type Usuario_DisciplinaUncheckedUpdateWithoutDisciplinaInput = {
     usuario_id?: Prisma.IntFieldUpdateOperationsInput | number;
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 export type Usuario_DisciplinaUncheckedUpdateManyWithoutDisciplinaInput = {
     id?: Prisma.IntFieldUpdateOperationsInput | number;
     usuario_id?: Prisma.IntFieldUpdateOperationsInput | number;
     funcao?: Prisma.EnumfuncaoUsuarioFieldUpdateOperationsInput | $Enums.funcaoUsuario;
     criado_em?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    ativo?: Prisma.BoolFieldUpdateOperationsInput | boolean;
 };
 export type Usuario_DisciplinaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
@@ -461,6 +496,7 @@ export type Usuario_DisciplinaSelect<ExtArgs extends runtime.Types.Extensions.In
     disciplina_id?: boolean;
     funcao?: boolean;
     criado_em?: boolean;
+    ativo?: boolean;
     usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>;
     disciplina?: boolean | Prisma.DisciplinasDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["usuario_Disciplina"]>;
@@ -470,6 +506,7 @@ export type Usuario_DisciplinaSelectCreateManyAndReturn<ExtArgs extends runtime.
     disciplina_id?: boolean;
     funcao?: boolean;
     criado_em?: boolean;
+    ativo?: boolean;
     usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>;
     disciplina?: boolean | Prisma.DisciplinasDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["usuario_Disciplina"]>;
@@ -479,6 +516,7 @@ export type Usuario_DisciplinaSelectUpdateManyAndReturn<ExtArgs extends runtime.
     disciplina_id?: boolean;
     funcao?: boolean;
     criado_em?: boolean;
+    ativo?: boolean;
     usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>;
     disciplina?: boolean | Prisma.DisciplinasDefaultArgs<ExtArgs>;
 }, ExtArgs["result"]["usuario_Disciplina"]>;
@@ -488,8 +526,9 @@ export type Usuario_DisciplinaSelectScalar = {
     disciplina_id?: boolean;
     funcao?: boolean;
     criado_em?: boolean;
+    ativo?: boolean;
 };
-export type Usuario_DisciplinaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "usuario_id" | "disciplina_id" | "funcao" | "criado_em", ExtArgs["result"]["usuario_Disciplina"]>;
+export type Usuario_DisciplinaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "usuario_id" | "disciplina_id" | "funcao" | "criado_em" | "ativo", ExtArgs["result"]["usuario_Disciplina"]>;
 export type Usuario_DisciplinaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>;
     disciplina?: boolean | Prisma.DisciplinasDefaultArgs<ExtArgs>;
@@ -514,6 +553,7 @@ export type $Usuario_DisciplinaPayload<ExtArgs extends runtime.Types.Extensions.
         disciplina_id: number;
         funcao: $Enums.funcaoUsuario;
         criado_em: Date;
+        ativo: boolean;
     }, ExtArgs["result"]["usuario_Disciplina"]>;
     composites: {};
 };
@@ -578,6 +618,7 @@ export interface Usuario_DisciplinaFieldRefs {
     readonly disciplina_id: Prisma.FieldRef<"Usuario_Disciplina", 'Int'>;
     readonly funcao: Prisma.FieldRef<"Usuario_Disciplina", 'funcaoUsuario'>;
     readonly criado_em: Prisma.FieldRef<"Usuario_Disciplina", 'DateTime'>;
+    readonly ativo: Prisma.FieldRef<"Usuario_Disciplina", 'Boolean'>;
 }
 export type Usuario_DisciplinaFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.Usuario_DisciplinaSelect<ExtArgs> | null;

@@ -37,7 +37,7 @@
                     ? corpo.message.join(' ')
                     : corpo.message || erro;
             } catch {
-                // Mantém a mensagem padrão se a resposta não tiver JSON.
+                erro = `Erro HTTP ${response.status}: a resposta de erro da API não continha JSON válido.`;
             }
             throw new Error(erro);
         }

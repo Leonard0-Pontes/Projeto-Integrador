@@ -39,7 +39,7 @@
                     ? corpo.message.join(' ')
                     : corpo.message || erro;
             } catch {
-                // Mantém a mensagem padrão se a resposta não tiver JSON.
+                erro = `Erro HTTP ${response.status}: a resposta de erro da API não continha JSON válido.`;
             }
             throw new Error(erro);
         }
@@ -99,7 +99,7 @@
         link.href = url.href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = 'Acessar monitoria';
+        link.textContent = url.href;
         linha.appendChild(link);
         linkContainer.appendChild(linha);
         linkContainer.classList.remove('d-none');

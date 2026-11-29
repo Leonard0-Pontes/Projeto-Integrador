@@ -45,5 +45,8 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     get usuario_Disciplina(): Prisma.Usuario_DisciplinaDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
+    get participante_Monitoria(): Prisma.Participante_MonitoriaDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
 }
 export declare function getPrismaClientClass(): PrismaClientConstructor;
