@@ -15,8 +15,8 @@ EXPOSE 3000
 
 #Para desenvolvimento
 
-CMD ["npm", "run", "start:dev"]
+#CMD ["npm", "run", "start:dev"]
 
 #para produçao 
 
-#CMD ["/bin/sh", "-c", "npx prisma migrate deploy && npm run start:prod"]
+CMD ["/bin/sh", "-c", "npx prisma migrate deploy && npm run start:prod"]
