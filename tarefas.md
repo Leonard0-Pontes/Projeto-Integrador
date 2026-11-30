@@ -25,12 +25,12 @@
   - [ ] Tabela "Minhas Solicitações" (com status)
   - [ ] Tabela "Minhas Monitorias" (como monitor)
 - [ ] Tela de **Administração** (Admin)
-  - [ ] CRUD de usuários
+  - [ ] CRUD de usuários (adicionar administrador)
   - [ ] CRUD de disciplinas
   - [ ] Visualização geral de solicitações e monitorias
   - [ ] Dashboard do sistemas
 
-### Acessibilidade
+### Acessibilidade (ULTIMA PARTE)
 - [ ] Adicionar atributos `alt` em todas as imagens e ícones
 - [ ] Garantir contraste adequado de cores (WCAG AA)
 - [ ] Navegação completa por teclado
@@ -47,7 +47,7 @@
 ### UI/UX
 - [x] Definir paleta de cores e tipografia do projeto
 - [x] Criar protótipo de baixa fidelidade
-- [ ] Feedback visual claro para os Status: `PENDENTE`, `ACEITA`, `AGENDADA`, `CONCLUÍDA`, `CANCELADA`
+- [ ] Feedback visual claro para os Status: `PENDENTE`, `ACEITA`, `AGENDADA`, `CONCLUÍDA`, `CANCELADA` (cancelada vermelha, pendente amarelada, aceita agendada e concluida como verde claro?)
 - [ ] Empty states (ex: "Você ainda não tem solicitações")
 
 ---
@@ -59,23 +59,21 @@
 - [ ] Um monitor não pode aceitar duas solicitações para o mesmo dia/horário
 - [ ] Um aluno não pode ter duas monitorias agendadas para o mesmo horário
 - [x] Fluxo de status da solicitação: `PENDENTE` -> `ACEITA` -> `AGENDADA` -> `CONCLUÍDA` ou `CANCELADA`
-- [ ] Apenas o monitor pode aceitar a solicitação
+- [ ] Apenas o monitor pode aceitar a solicitação (todos podem ser monitores - nao faz mais sentido) {Monitor nao pode atender a propria solicitaçao}
 - [ ] O sistema deve registrar o histórico de alteração de status
 - [ ] Administrador pode remover usuários e disciplinas (soft delete)
 - [ ] Não permitir agendamento para datas passadas
-- [ ] Cache em pelo menos 1 endpoint
+- [ ] Cache em pelo menos 1 endpoint (luciano)
 
 ### Validação de Dados
 - [x] Validar formato de e-mail no cadastro
-- [ ] Validar força da senha
 - [ ] Validar campos obrigatórios na solicitação de monitoria (disciplina, assunto, data, horário)
-- [ ] Sanitizar entradas contra XSS/SQL Injection
 - [ ] Retornar mensagens de erro padronizadas via API
 
 ### Autenticação e Autorização
 - [x] Implementar autenticação via JWT (ou Spring Security Session)
 - [x] Hash de senha com BCrypt
-- [ ] Middleware de autorização para rotas de Admin
+- [x] Middleware de autorização para rotas de Admin
 - [ ] Middleware para garantir que apenas o aluno dono da solicitação possa cancelá-la
 
 ### API REST / Endpoints
@@ -91,13 +89,11 @@
 
 ### Testes (Foco em Qualidade)
 - [ ] Testes unitários para a máquina de estados (Status da Monitoria)
-- [ ] Teste de integração do fluxo completo (Aluno cria -> Monitor aceita -> Agendamento)
-- [ ] Teste de concorrência/carga (Referente ao RNF01 do relatório: tempo de resposta < 2s para 50 usuários)
 - [ ] teste de interface
 
 ---
 
-## Banco de Dados (PostgreSQL)
+## Banco de Dados (PostgreSQL) (ENTREGUE)
 
 - [x] Modelagem do DER (Diagrama Entidade-Relacionamento)
 - [x] Tabela `usuarios` (id, nome, email, senha_hash, curso, periodo)
@@ -114,27 +110,27 @@
 ## Documentação (Padrão IFRN)
 
 - [x] **README.md** no GitHub com instruções de instalação (Docker e ambiente local)
-- [ ] **Relatório Técnico (ABNT NBR 10719)**:
-  - [ ] Redigir Resumo (150 a 500 palavras)
-  - [ ] Redigir Introdução (Problema, Objetivo Geral e Específicos)
-  - [ ] Detalhar Materiais e Métodos (Tecnologias justificadas, Técnicas de elicitação, Cronograma)
-  - [ ] Documentar Desenvolvimento (Casos de uso detalhados, DER, Arquitetura em camadas)
+- [x] **Relatório Técnico (ABNT NBR 10719)**:
+  - [x] Redigir Resumo (150 a 500 palavras)
+  - [x] Redigir Introdução (Problema, Objetivo Geral e Específicos)
+  - [x] Detalhar Materiais e Métodos (Tecnologias justificadas, Técnicas de elicitação, Cronograma)
+  - [x] Documentar Desenvolvimento (Casos de uso detalhados, DER, Arquitetura em camadas)
   - [ ] Escrever Resultados (O que foi entregue, testes aprovados/reprovados)
-  - [ ] Escrever Conclusões e Trabalhos Futuros
-  - [ ] Formatar Referências
+  - [x] Escrever Conclusões e Trabalhos Futuros
+  - [x] Formatar Referências
 - [ ] Documentação da API (Swagger)
 - [ ] Manual do usuário (Aluno/Monitor/Admin)
 
 ---
 
-## Infraestrutura e DevOps
+## Infraestrutura e DevOps (ENTREGUE)
 
-- [ ] Configurar `Dockerfile` para o Front-end (React)
-- [ ] Configurar `Dockerfile` para o Back-end (Spring Boot)
-- [ ] Criar `docker-compose.yml` para subir App + Banco PostgreSQL de uma vez
-- [ ] Configurar variáveis de ambiente (`.env.example`)
+- [x] Configurar `Dockerfile` para o Front-end (React)
+- [x] Configurar `Dockerfile` para o Back-end (Spring Boot)
+- [x] Criar `docker-compose.yml` para subir App + Banco PostgreSQL de uma vez
+- [x] Configurar variáveis de ambiente (`.env.example`)
 - [ ] Configurar CI/CD (GitHub Actions) para rodar os testes a cada Pull Request
-- [ ] Configurar gestão de tarefas no Trello (Colunas: *A fazer, Em andamento, Em revisão, Concluído*)
+- [x] Configurar gestão de tarefas no Trello (Colunas: *A fazer, Em andamento, Em revisão, Concluído*)
 
 ## Extra
 
