@@ -8,10 +8,18 @@ import { SolicitacaoModule } from './solicitacao/solicitacao.module';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from "./prisma/prisma.module";
+import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), MonitoriaModule, DisciplinaModule, UsuarioModule, SolicitacaoModule, AuthModule, PrismaModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }),
+    MonitoriaModule,
+    DisciplinaModule,
+    UsuarioModule,
+    SolicitacaoModule,
+    AuthModule,
+    PrismaModule,
+    DashboardModule],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
