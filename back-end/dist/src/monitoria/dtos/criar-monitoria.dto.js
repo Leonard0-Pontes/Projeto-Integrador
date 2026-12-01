@@ -11,17 +11,24 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CriarMonitoriaDto = void 0;
 const class_validator_1 = require("class-validator");
+const class_transformer_1 = require("class-transformer");
 const enums_1 = require("../../generated/prisma/enums");
 class CriarMonitoriaDto {
+    solicitacao_id;
     data;
     horario_inicio;
     horario_fim;
     modalidade;
+    local;
     link;
-    status;
-    justificativa;
 }
 exports.CriarMonitoriaDto = CriarMonitoriaDto;
+__decorate([
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(1),
+    __metadata("design:type", Number)
+], CriarMonitoriaDto.prototype, "solicitacao_id", void 0);
 __decorate([
     (0, class_validator_1.IsDateString)(),
     (0, class_validator_1.IsNotEmpty)(),
@@ -30,35 +37,30 @@ __decorate([
 ], CriarMonitoriaDto.prototype, "data", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.IsMilitaryTime)(),
     __metadata("design:type", String)
 ], CriarMonitoriaDto.prototype, "horario_inicio", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.IsMilitaryTime)(),
     __metadata("design:type", String)
 ], CriarMonitoriaDto.prototype, "horario_fim", void 0);
 __decorate([
-    (0, class_validator_1.IsEnum)(enums_1.modalidadePref),
+    (0, class_validator_1.IsIn)([enums_1.modalidadePref.Presencial, enums_1.modalidadePref.Online]),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CriarMonitoriaDto.prototype, "modalidade", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.MaxLength)(250),
+    __metadata("design:type", String)
+], CriarMonitoriaDto.prototype, "local", void 0);
 __decorate([
     (0, class_validator_1.IsUrl)(),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CriarMonitoriaDto.prototype, "link", void 0);
-__decorate([
-    (0, class_validator_1.IsEnum)(enums_1.statusMonitor),
-    (0, class_validator_1.IsNotEmpty)(),
-    __metadata("design:type", String)
-], CriarMonitoriaDto.prototype, "status", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.MaxLength)(300),
-    __metadata("design:type", String)
-], CriarMonitoriaDto.prototype, "justificativa", void 0);
 //# sourceMappingURL=criar-monitoria.dto.js.map

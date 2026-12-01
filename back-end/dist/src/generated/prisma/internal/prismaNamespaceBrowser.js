@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NullsOrder = exports.QueryMode = exports.SortOrder = exports.Usuario_DisciplinaScalarFieldEnum = exports.MonitoriaScalarFieldEnum = exports.SolicitacoesScalarFieldEnum = exports.DisciplinasScalarFieldEnum = exports.UsuarioScalarFieldEnum = exports.TransactionIsolationLevel = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.Decimal = void 0;
+exports.NullsOrder = exports.QueryMode = exports.SortOrder = exports.Participante_MonitoriaScalarFieldEnum = exports.Usuario_DisciplinaScalarFieldEnum = exports.MonitoriaScalarFieldEnum = exports.SolicitacoesScalarFieldEnum = exports.DisciplinasScalarFieldEnum = exports.UsuarioScalarFieldEnum = exports.TransactionIsolationLevel = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.Decimal = void 0;
 const runtime = __importStar(require("@prisma/client/runtime/index-browser"));
 exports.Decimal = runtime.Decimal;
 exports.NullTypes = {
@@ -49,7 +49,8 @@ exports.ModelName = {
     Disciplinas: 'Disciplinas',
     Solicitacoes: 'Solicitacoes',
     Monitoria: 'Monitoria',
-    Usuario_Disciplina: 'Usuario_Disciplina'
+    Usuario_Disciplina: 'Usuario_Disciplina',
+    Participante_Monitoria: 'Participante_Monitoria'
 };
 exports.TransactionIsolationLevel = runtime.makeStrictEnum({
     ReadUncommitted: 'ReadUncommitted',
@@ -112,6 +113,13 @@ exports.Usuario_DisciplinaScalarFieldEnum = {
     usuario_id: 'usuario_id',
     disciplina_id: 'disciplina_id',
     funcao: 'funcao',
+    criado_em: 'criado_em',
+    ativo: 'ativo'
+};
+exports.Participante_MonitoriaScalarFieldEnum = {
+    monitoria_id: 'monitoria_id',
+    aluno_id: 'aluno_id',
+    ativo: 'ativo',
     criado_em: 'criado_em'
 };
 exports.SortOrder = {

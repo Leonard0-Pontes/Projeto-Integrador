@@ -12,65 +12,65 @@ export declare class UsuarioController {
     private readonly usuariosService;
     constructor(usuariosService: UsuarioService);
     criarUsuario(body: CriarUsuarioDto): Promise<{
-        nome: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-        email: string;
         funcao: funcaoUsuario;
+        ativo: boolean;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("src/generated/prisma/enums").periodos;
         is_admin: boolean;
     }>;
     buscarMeuPerfil(request: RequisicaoAutenticada): Promise<{
-        nome: string;
         id: number;
-        email: string;
         funcao: funcaoUsuario;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("src/generated/prisma/enums").periodos;
     }>;
     listarMinhasDisciplinas(request: RequisicaoAutenticada): Promise<{
+        id: number;
         nome: string;
         codigo: string;
-        id: number;
     }[]>;
     adicionarDisciplina(body: AdicionarDisciplinaDto, request: RequisicaoAutenticada): Promise<{
+        id: number;
         nome: string;
         codigo: string;
-        id: number;
     }>;
     removerDisciplina(disciplinaId: number, request: RequisicaoAutenticada): Promise<{
         disciplina_id: number;
     }>;
     tornarAdmin(id: number): Promise<{
-        nome: string;
-        atualizado_em: Date;
         id: number;
+        atualizado_em: Date;
         email: string;
+        nome: string;
         is_admin: boolean;
     }>;
     listarUsuarios(): Promise<{
-        nome: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-        email: string;
         funcao: funcaoUsuario;
+        ativo: boolean;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("src/generated/prisma/enums").periodos;
         is_admin: boolean;
     }[]>;
     buscarUsuario(email: string): Promise<{
-        nome: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-        email: string;
         funcao: funcaoUsuario;
+        ativo: boolean;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("src/generated/prisma/enums").periodos;
         is_admin: boolean;

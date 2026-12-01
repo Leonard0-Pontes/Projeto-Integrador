@@ -8,80 +8,80 @@ export declare class UsuarioService {
     private prisma;
     constructor(prisma: PrismaService);
     listarUsuarios(): Promise<{
-        nome: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-        email: string;
         funcao: funcaoUsuario;
+        ativo: boolean;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("src/generated/prisma/client").periodos;
         is_admin: boolean;
     }[]>;
     buscarUsuarioLogin(email: string): Promise<{
-        nome: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-        email: string;
-        senha_hash: string;
         funcao: funcaoUsuario;
+        ativo: boolean;
+        email: string;
+        nome: string;
+        senha_hash: string;
         curso: string;
         periodo: import("src/generated/prisma/client").periodos;
         is_admin: boolean;
     } | null>;
     buscarUsuario(email: string): Promise<{
-        nome: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-        email: string;
         funcao: funcaoUsuario;
+        ativo: boolean;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("src/generated/prisma/client").periodos;
         is_admin: boolean;
     }>;
     buscarMeuPerfil(id: number): Promise<{
-        nome: string;
         id: number;
-        email: string;
         funcao: funcaoUsuario;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("src/generated/prisma/client").periodos;
     }>;
     listarDisciplinas(usuarioId: number, funcao: funcaoUsuario): Promise<{
+        id: number;
         nome: string;
         codigo: string;
-        id: number;
     }[]>;
     adicionarDisciplina(usuarioId: number, funcao: funcaoUsuario, disciplinaId: number): Promise<{
+        id: number;
         nome: string;
         codigo: string;
-        id: number;
     }>;
     removerDisciplina(usuarioId: number, funcao: funcaoUsuario, disciplinaId: number): Promise<{
         disciplina_id: number;
     }>;
     criarNovoUsuario(dados: CriarUsuarioDto): Promise<{
-        nome: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-        email: string;
         funcao: funcaoUsuario;
+        ativo: boolean;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("src/generated/prisma/client").periodos;
         is_admin: boolean;
     }>;
     tornarAdmin(id: number): Promise<{
-        nome: string;
-        atualizado_em: Date;
         id: number;
+        atualizado_em: Date;
         email: string;
+        nome: string;
         is_admin: boolean;
     }>;
 }

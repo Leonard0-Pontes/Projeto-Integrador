@@ -63,7 +63,7 @@ __decorate([
 __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(enums_1.funcaoUsuario.Aluno, enums_1.funcaoUsuario.Monitor),
-    (0, common_1.Get)('me'),
+    (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -72,7 +72,7 @@ __decorate([
 __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(enums_1.funcaoUsuario.Aluno, enums_1.funcaoUsuario.Monitor),
-    (0, common_1.Get)('me/disciplinas'),
+    (0, common_1.Get)(':id/disciplinas'),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -81,7 +81,7 @@ __decorate([
 __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(enums_1.funcaoUsuario.Aluno, enums_1.funcaoUsuario.Monitor),
-    (0, common_1.Post)('me/disciplinas'),
+    (0, common_1.Post)(':id/disciplinas'),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -91,7 +91,7 @@ __decorate([
 __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(enums_1.funcaoUsuario.Aluno, enums_1.funcaoUsuario.Monitor),
-    (0, common_1.Delete)('me/disciplinas/:disciplinaId'),
+    (0, common_1.Delete)(':id/disciplinas/:disciplinaId'),
     __param(0, (0, common_1.Param)('disciplinaId', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),

@@ -165,6 +165,7 @@ export declare const ModelName: {
     readonly Solicitacoes: "Solicitacoes";
     readonly Monitoria: "Monitoria";
     readonly Usuario_Disciplina: "Usuario_Disciplina";
+    readonly Participante_Monitoria: "Participante_Monitoria";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export interface TypeMapCb<GlobalOmitOptions = {}> extends runtime.Types.Utils.Fn<{
@@ -177,7 +178,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         omit: GlobalOmitOptions;
     };
     meta: {
-        modelProps: "usuario" | "disciplinas" | "solicitacoes" | "monitoria" | "usuario_Disciplina";
+        modelProps: "usuario" | "disciplinas" | "solicitacoes" | "monitoria" | "usuario_Disciplina" | "participante_Monitoria";
         txIsolationLevel: TransactionIsolationLevel;
     };
     model: {
@@ -551,6 +552,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
                 };
             };
         };
+        Participante_Monitoria: {
+            payload: Prisma.$Participante_MonitoriaPayload<ExtArgs>;
+            fields: Prisma.Participante_MonitoriaFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.Participante_MonitoriaFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.Participante_MonitoriaFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>;
+                };
+                findFirst: {
+                    args: Prisma.Participante_MonitoriaFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.Participante_MonitoriaFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>;
+                };
+                findMany: {
+                    args: Prisma.Participante_MonitoriaFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>[];
+                };
+                create: {
+                    args: Prisma.Participante_MonitoriaCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>;
+                };
+                createMany: {
+                    args: Prisma.Participante_MonitoriaCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.Participante_MonitoriaCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>[];
+                };
+                delete: {
+                    args: Prisma.Participante_MonitoriaDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>;
+                };
+                update: {
+                    args: Prisma.Participante_MonitoriaUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.Participante_MonitoriaDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.Participante_MonitoriaUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.Participante_MonitoriaUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>[];
+                };
+                upsert: {
+                    args: Prisma.Participante_MonitoriaUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$Participante_MonitoriaPayload>;
+                };
+                aggregate: {
+                    args: Prisma.Participante_MonitoriaAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateParticipante_Monitoria>;
+                };
+                groupBy: {
+                    args: Prisma.Participante_MonitoriaGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.Participante_MonitoriaGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.Participante_MonitoriaCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.Participante_MonitoriaCountAggregateOutputType> | number;
+                };
+            };
+        };
     };
 } & {
     other: {
@@ -642,8 +717,16 @@ export declare const Usuario_DisciplinaScalarFieldEnum: {
     readonly disciplina_id: "disciplina_id";
     readonly funcao: "funcao";
     readonly criado_em: "criado_em";
+    readonly ativo: "ativo";
 };
 export type Usuario_DisciplinaScalarFieldEnum = (typeof Usuario_DisciplinaScalarFieldEnum)[keyof typeof Usuario_DisciplinaScalarFieldEnum];
+export declare const Participante_MonitoriaScalarFieldEnum: {
+    readonly monitoria_id: "monitoria_id";
+    readonly aluno_id: "aluno_id";
+    readonly ativo: "ativo";
+    readonly criado_em: "criado_em";
+};
+export type Participante_MonitoriaScalarFieldEnum = (typeof Participante_MonitoriaScalarFieldEnum)[keyof typeof Participante_MonitoriaScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";
@@ -711,6 +794,7 @@ export type GlobalOmitConfig = {
     solicitacoes?: Prisma.SolicitacoesOmit;
     monitoria?: Prisma.MonitoriaOmit;
     usuario_Disciplina?: Prisma.Usuario_DisciplinaOmit;
+    participante_Monitoria?: Prisma.Participante_MonitoriaOmit;
 };
 export type LogLevel = 'info' | 'query' | 'warn' | 'error';
 export type LogDefinition = {

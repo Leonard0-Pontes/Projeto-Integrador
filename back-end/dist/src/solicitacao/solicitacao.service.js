@@ -13,14 +13,7 @@ exports.SolicitacaoService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
 const client_1 = require("../generated/prisma/client");
-function paraData(data) {
-    const [ano, mes, dia] = data.split('-').map(Number);
-    return new Date(Date.UTC(ano, mes - 1, dia));
-}
-function paraHorario(horario) {
-    const [hora, minuto] = horario.split(':').map(Number);
-    return new Date(Date.UTC(2026, 0, 1, hora, minuto));
-}
+const funcoes_comuns_util_1 = require("../common/utils/funcoes-comuns.util");
 let SolicitacaoService = class SolicitacaoService {
     prisma;
     constructor(prisma) {
@@ -45,8 +38,8 @@ let SolicitacaoService = class SolicitacaoService {
                     disciplina_id: disciplina.id,
                     assunto: dados.assunto,
                     descricao: dados.descricao ?? null,
-                    preferencia_data: paraData(dados.data_preferida),
-                    preferencia_horario: paraHorario(dados.horario_preferido),
+                    preferencia_data: (0, funcoes_comuns_util_1.paraData)(dados.data_preferida),
+                    preferencia_horario: (0, funcoes_comuns_util_1.paraHorario)(dados.horario_preferido),
                     preferencia_modal: dados.modalidade_preferida,
                     preferencia_local: dados.local_preferido ?? null,
                     criado_em: agora,

@@ -13,12 +13,21 @@ exports.PrismaService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("../generated/prisma/client");
 const adapter_neon_1 = require("@prisma/adapter-neon");
+const adapter_pg_1 = require("@prisma/adapter-pg");
+const pg_1 = require("pg");
 let PrismaService = class PrismaService extends client_1.PrismaClient {
     constructor() {
-        const adapter = new adapter_neon_1.PrismaNeon({
-            connectionString: process.env.DATABASE_URL,
-        });
-        super({ adapter });
+        const connectionString = process.env.DATABASE_URL;
+        const isNeon = connectionString.includes("neon.tech");
+        if (isNeon) {
+            const adapter = new adapter_neon_1.PrismaNeon({ connectionString });
+            super({ adapter });
+        }
+        else {
+            const pool = new pg_1.Pool({ connectionString });
+            const adapter = new adapter_pg_1.PrismaPg(pool);
+            super({ adapter });
+        }
     }
     async onModuleInit() {
         await this.$connect();

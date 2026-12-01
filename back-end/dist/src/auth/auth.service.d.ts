@@ -5,13 +5,13 @@ export declare class AuthService {
     private readonly jwtService;
     constructor(usuarioService: UsuarioService, jwtService: JwtService);
     validarUsuario(email: string, senha: string): Promise<{
-        nome: string;
-        ativo: boolean;
+        id: number;
         criado_em: Date;
         atualizado_em: Date;
-        id: number;
-        email: string;
         funcao: import("../generated/prisma/enums").funcaoUsuario;
+        ativo: boolean;
+        email: string;
+        nome: string;
         curso: string;
         periodo: import("../generated/prisma/enums").periodos;
         is_admin: boolean;

@@ -1,19 +1,12 @@
 import { SolicitacaoService } from './solicitacao.service';
 import { CriarSolicitacaoDto } from './dtos/criar-solicitacao.dto';
-import { funcaoUsuario } from "../generated/prisma/enums";
-type RequisicaoAutenticada = {
-    user: {
-        id: number;
-        funcao: funcaoUsuario;
-    };
-};
+import type { RequisicaoAutenticada } from "../auth/types/requisicao-autenticada.type";
 export declare class SolicitacaoController {
     private readonly solicitacoesService;
     constructor(solicitacoesService: SolicitacaoService);
     criar(body: CriarSolicitacaoDto, request: RequisicaoAutenticada): Promise<{
-        criado_em: Date;
-        atualizado_em: Date;
         id: number;
+        aluno_id: number;
         disciplina_id: number;
         assunto: string;
         descricao: string | null;
@@ -22,23 +15,23 @@ export declare class SolicitacaoController {
         preferencia_modal: import("src/generated/prisma/enums").modalidadePref;
         preferencia_local: string | null;
         status: import("src/generated/prisma/enums").statusSolicit;
-        aluno_id: number;
+        criado_em: Date;
+        atualizado_em: Date;
     }>;
     listar(request: RequisicaoAutenticada): Promise<({
-        disciplina: {
-            nome: string;
-            codigo: string;
-            id: number;
-        };
         aluno: {
-            nome: string;
             id: number;
             email: string;
+            nome: string;
+        };
+        disciplina: {
+            id: number;
+            nome: string;
+            codigo: string;
         };
     } & {
-        criado_em: Date;
-        atualizado_em: Date;
         id: number;
+        aluno_id: number;
         disciplina_id: number;
         assunto: string;
         descricao: string | null;
@@ -47,23 +40,23 @@ export declare class SolicitacaoController {
         preferencia_modal: import("src/generated/prisma/enums").modalidadePref;
         preferencia_local: string | null;
         status: import("src/generated/prisma/enums").statusSolicit;
-        aluno_id: number;
+        criado_em: Date;
+        atualizado_em: Date;
     })[]>;
     buscarPorId(id: number, request: RequisicaoAutenticada): Promise<{
-        disciplina: {
-            nome: string;
-            codigo: string;
-            id: number;
-        };
         aluno: {
-            nome: string;
             id: number;
             email: string;
+            nome: string;
+        };
+        disciplina: {
+            id: number;
+            nome: string;
+            codigo: string;
         };
     } & {
-        criado_em: Date;
-        atualizado_em: Date;
         id: number;
+        aluno_id: number;
         disciplina_id: number;
         assunto: string;
         descricao: string | null;
@@ -72,7 +65,7 @@ export declare class SolicitacaoController {
         preferencia_modal: import("src/generated/prisma/enums").modalidadePref;
         preferencia_local: string | null;
         status: import("src/generated/prisma/enums").statusSolicit;
-        aluno_id: number;
+        criado_em: Date;
+        atualizado_em: Date;
     }>;
 }
-export {};

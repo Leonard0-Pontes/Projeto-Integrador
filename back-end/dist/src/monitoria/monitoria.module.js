@@ -10,11 +10,13 @@ exports.MonitoriaModule = void 0;
 const common_1 = require("@nestjs/common");
 const monitoria_service_1 = require("./monitoria.service");
 const monitoria_controller_1 = require("./monitoria.controller");
+const auth_module_1 = require("../auth/auth.module");
 let MonitoriaModule = class MonitoriaModule {
 };
 exports.MonitoriaModule = MonitoriaModule;
 exports.MonitoriaModule = MonitoriaModule = __decorate([
     (0, common_1.Module)({
+        imports: [auth_module_1.AuthModule],
         providers: [monitoria_service_1.MonitoriaService],
         controllers: [monitoria_controller_1.MonitoriaController]
     })
