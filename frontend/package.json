@@ -4,10 +4,12 @@
     "private": true,
     "description": "Frontend estático do Projeto Integrador",
     "scripts": {
-        "dev": "http-server . -p 5173"
+        "dev": "http-server . -p 5173",
+        "test:e2e": "cypress run",
+        "test:e2e:open": "cypress open"
     },
-    "dependencies": {},
     "devDependencies": {
+        "cypress": "^16.5.0",
         "http-server": "^14.1.1"
     }
 }
