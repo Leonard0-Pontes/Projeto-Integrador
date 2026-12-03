@@ -9,6 +9,7 @@ import {
     statusMonitor,
     statusSolicit,
 } from 'src/generated/prisma/enums';
+import { Prisma } from 'src/generated/prisma/client';
 import type { PrismaService } from 'src/prisma/prisma.service';
 import type { CriarMonitoriaDto } from './dtos/criar-monitoria.dto';
 import { MonitoriaService } from './monitoria.service';
@@ -16,10 +17,7 @@ import { MonitoriaService } from './monitoria.service';
 describe('MonitoriaService', () => {
     const prisma = {
         solicitacoes: {
-            findUnique: jest.fn(),
-            update: jest.fn(),
-        },
-        usuario_Disciplina: {
+            findMany: jest.fn(),
             findFirst: jest.fn(),
         },
         monitoria: {
@@ -31,15 +29,21 @@ describe('MonitoriaService', () => {
     };
 
     const transacao = {
+        solicitacoes: {
+            findUnique: jest.fn(),
+            updateMany: jest.fn(),
+        },
+        usuario_Disciplina: {
+            findFirst: jest.fn(),
+        },
         monitoria: {
             create: jest.fn(),
             findUnique: jest.fn(),
-        },
-        solicitacoes: {
-            update: jest.fn(),
+            findFirst: jest.fn(),
         },
         participante_Monitoria: {
             findUnique: jest.fn(),
+            findFirst: jest.fn(),
             count: jest.fn(),
             create: jest.fn(),
             update: jest.fn(),
@@ -71,23 +75,30 @@ describe('MonitoriaService', () => {
     }
 
     beforeEach(() => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date('2026-12-02T15:00:00.000Z'));
         jest.resetAllMocks();
 
         prisma.$transaction.mockImplementation(async callback =>
             callback(transacao),
         );
 
-        prisma.solicitacoes.findUnique.mockResolvedValue(solicitacaoPendente);
-        prisma.usuario_Disciplina.findFirst.mockResolvedValue({ id: 3 });
+        transacao.solicitacoes.findUnique.mockResolvedValue(solicitacaoPendente);
+        transacao.solicitacoes.updateMany.mockResolvedValue({ count: 1 });
+        transacao.usuario_Disciplina.findFirst.mockResolvedValue({ id: 3 });
 
         transacao.monitoria.create.mockResolvedValue({ id: 20 });
-        transacao.solicitacoes.update.mockResolvedValue({});
+        transacao.monitoria.findFirst.mockResolvedValue(null);
         transacao.monitoria.findUnique.mockResolvedValue({
             id: 20,
             monitor_id: 11,
             status: statusMonitor.Marcada,
+            data: new Date('2026-12-10T00:00:00.000Z'),
+            horario_inicio: new Date('2026-01-01T14:00:00.000Z'),
+            horario_fim: new Date('2026-01-01T15:00:00.000Z'),
         });
         transacao.participante_Monitoria.findUnique.mockResolvedValue(null);
+        transacao.participante_Monitoria.findFirst.mockResolvedValue(null);
         transacao.participante_Monitoria.count.mockResolvedValue(0);
         transacao.participante_Monitoria.create.mockResolvedValue({
             monitoria_id: 20,
@@ -102,18 +113,30 @@ describe('MonitoriaService', () => {
         transacao.participante_Monitoria.updateMany.mockResolvedValue({ count: 1 });
     });
 
-    describe('criar', () => {
-        it('rejeita solicitação inexistente', async () => {
-            prisma.solicitacoes.findUnique.mockResolvedValue(null);
+    afterEach(() => {
+        jest.useRealTimers();
+    });
 
-            await expect(service.criar(dadosMonitoria(), 11))
-                .rejects.toBeInstanceOf(NotFoundException);
+    describe('criar', () => {
+        it('rejeita agendamento para uma data passada', async () => {
+            await expect(
+                service.criar(dadosMonitoria({ data: '2026-12-01' }), 11),
+            ).rejects.toBeInstanceOf(BadRequestException);
 
             expect(prisma.$transaction).not.toHaveBeenCalled();
         });
 
+        it('rejeita solicitação inexistente', async () => {
+            transacao.solicitacoes.findUnique.mockResolvedValue(null);
+
+            await expect(service.criar(dadosMonitoria(), 11))
+                .rejects.toBeInstanceOf(NotFoundException);
+
+            expect(transacao.monitoria.create).not.toHaveBeenCalled();
+        });
+
         it('rejeita solicitação que não está pendente', async () => {
-            prisma.solicitacoes.findUnique.mockResolvedValue({
+            transacao.solicitacoes.findUnique.mockResolvedValue({
                 ...solicitacaoPendente,
                 status: statusSolicit.Aceita,
             });
@@ -121,16 +144,16 @@ describe('MonitoriaService', () => {
             await expect(service.criar(dadosMonitoria(), 11))
                 .rejects.toBeInstanceOf(BadRequestException);
 
-            expect(prisma.usuario_Disciplina.findFirst).not.toHaveBeenCalled();
+            expect(transacao.usuario_Disciplina.findFirst).not.toHaveBeenCalled();
         });
 
         it('rejeita monitor sem vínculo ativo com a disciplina', async () => {
-            prisma.usuario_Disciplina.findFirst.mockResolvedValue(null);
+            transacao.usuario_Disciplina.findFirst.mockResolvedValue(null);
 
             await expect(service.criar(dadosMonitoria(), 11))
                 .rejects.toBeInstanceOf(BadRequestException);
 
-            expect(prisma.$transaction).not.toHaveBeenCalled();
+            expect(transacao.monitoria.create).not.toHaveBeenCalled();
         });
 
         it('exige local para modalidade presencial', async () => {
@@ -166,6 +189,59 @@ describe('MonitoriaService', () => {
             ).rejects.toBeInstanceOf(BadRequestException);
         });
 
+        it('rejeita conflito de horário na agenda do monitor', async () => {
+            transacao.monitoria.findFirst.mockResolvedValue({ id: 19 });
+
+            await expect(service.criar(dadosMonitoria(), 11))
+                .rejects.toBeInstanceOf(ConflictException);
+
+            expect(transacao.monitoria.findFirst).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        monitor_id: 11,
+                        status: statusMonitor.Marcada,
+                        horario_inicio: {
+                            lt: new Date('2026-01-01T15:00:00.000Z'),
+                        },
+                        horario_fim: {
+                            gt: new Date('2026-01-01T14:00:00.000Z'),
+                        },
+                    }),
+                }),
+            );
+            expect(transacao.monitoria.create).not.toHaveBeenCalled();
+        });
+
+        it('rejeita conflito de horário na agenda do aluno solicitante', async () => {
+            transacao.participante_Monitoria.findFirst.mockResolvedValue({
+                monitoria_id: 19,
+            });
+
+            await expect(service.criar(dadosMonitoria(), 11))
+                .rejects.toBeInstanceOf(ConflictException);
+
+            expect(transacao.participante_Monitoria.findFirst).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        aluno_id: solicitacaoPendente.aluno_id,
+                        ativo: true,
+                        monitoria: {
+                            is: expect.objectContaining({
+                                status: statusMonitor.Marcada,
+                                horario_inicio: {
+                                    lt: new Date('2026-01-01T15:00:00.000Z'),
+                                },
+                                horario_fim: {
+                                    gt: new Date('2026-01-01T14:00:00.000Z'),
+                                },
+                            }),
+                        },
+                    }),
+                }),
+            );
+            expect(transacao.monitoria.create).not.toHaveBeenCalled();
+        });
+
         it('cria a monitoria e atualiza a solicitação na mesma transação', async () => {
             await expect(service.criar(dadosMonitoria(), 11))
                 .resolves.toEqual({ id: 20 });
@@ -191,21 +267,30 @@ describe('MonitoriaService', () => {
                     }),
                 }),
             );
-            expect(transacao.solicitacoes.update).toHaveBeenCalledWith(
+            expect(transacao.solicitacoes.updateMany).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    where: { id: 5 },
+                    where: { id: 5, status: statusSolicit.Pendente },
                     data: expect.objectContaining({ status: statusSolicit.Aceita }),
                 }),
+            );
+            expect(prisma.$transaction).toHaveBeenCalledWith(
+                expect.any(Function),
+                { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
             );
         });
 
         it('rejeita quando a solicitação já possui monitoria', async () => {
-            transacao.monitoria.create.mockRejectedValue({ code: 'P2002' });
+            transacao.monitoria.create.mockRejectedValue(
+                new Prisma.PrismaClientKnownRequestError(
+                    'Unique constraint failed',
+                    { code: 'P2002', clientVersion: 'test' },
+                ),
+            );
 
             await expect(service.criar(dadosMonitoria(), 11))
-                .rejects.toBeInstanceOf(BadRequestException);
+                .rejects.toBeInstanceOf(ConflictException);
 
-            expect(transacao.solicitacoes.update).not.toHaveBeenCalled();
+            expect(transacao.solicitacoes.updateMany).toHaveBeenCalled();
         });
     });
 
@@ -372,6 +457,31 @@ describe('MonitoriaService', () => {
 
             await expect(service.entrarNaMonitoria(20, 12))
                 .rejects.toBeInstanceOf(ConflictException);
+        });
+
+        it('rejeita inscrição se o aluno já tem monitoria nesse horário', async () => {
+            transacao.participante_Monitoria.findFirst.mockResolvedValue({
+                monitoria_id: 19,
+            });
+
+            await expect(service.entrarNaMonitoria(20, 12))
+                .rejects.toBeInstanceOf(ConflictException);
+
+            expect(transacao.participante_Monitoria.create).not.toHaveBeenCalled();
+        });
+
+        it('não reativa inscrição quando existe conflito de horário', async () => {
+            transacao.participante_Monitoria.findUnique.mockResolvedValue({
+                ativo: false,
+            });
+            transacao.participante_Monitoria.findFirst.mockResolvedValue({
+                monitoria_id: 19,
+            });
+
+            await expect(service.entrarNaMonitoria(20, 12))
+                .rejects.toBeInstanceOf(ConflictException);
+
+            expect(transacao.participante_Monitoria.update).not.toHaveBeenCalled();
         });
 
         it('rejeita inscrição quando o limite de participantes foi atingido', async () => {

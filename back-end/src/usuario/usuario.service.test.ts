@@ -22,6 +22,7 @@ describe('UsuarioService', () => {
         usuario: {
             findMany: jest.fn(),
             findUnique: jest.fn(),
+            findFirst: jest.fn(),
             create: jest.fn(),
             update: jest.fn(),
         },
@@ -108,6 +109,17 @@ describe('UsuarioService', () => {
             .rejects.toBeInstanceOf(NotFoundException);
     });
 
+    it('só localiza usuários ativos para autenticação', async () => {
+        prisma.usuario.findFirst.mockResolvedValue(null);
+
+        await expect(service.buscarUsuarioLogin('ana@example.com'))
+            .resolves.toBeNull();
+
+        expect(prisma.usuario.findFirst).toHaveBeenCalledWith({
+            where: { email: 'ana@example.com', ativo: true },
+        });
+    });
+
     it('retorna as disciplinas associadas ao usuário', async () => {
         const disciplinas = [
             { id: 2, nome: 'Cálculo', codigo: 'MAT01' },
@@ -123,7 +135,11 @@ describe('UsuarioService', () => {
 
         expect(prisma.usuario_Disciplina.findMany).toHaveBeenCalledWith(
             expect.objectContaining({
-                where: { usuario_id: 42, funcao: funcaoUsuario.Aluno },
+                where: {
+                    usuario_id: 42,
+                    funcao: funcaoUsuario.Aluno,
+                    disciplina: { is: { ativo: true } },
+                },
             }),
         );
     });
@@ -223,6 +239,45 @@ describe('UsuarioService', () => {
         );
 
         await expect(service.tornarAdmin(404))
+            .rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('desativa um usuário sem removê-lo do banco', async () => {
+        prisma.usuario.update.mockResolvedValue({
+            id: 42,
+            nome: 'Ana Silva',
+            funcao: funcaoUsuario.Aluno,
+            ativo: false,
+        });
+
+        await expect(service.desativarUsuario(42)).resolves.toMatchObject({
+            id: 42,
+            ativo: false,
+        });
+
+        expect(prisma.usuario.update).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { id: 42 },
+                data: expect.objectContaining({ ativo: false }),
+                select: expect.objectContaining({
+                    id: true,
+                    nome: true,
+                    funcao: true,
+                    ativo: true,
+                }),
+            }),
+        );
+    });
+
+    it('retorna NotFoundException ao desativar usuário inexistente', async () => {
+        prisma.usuario.update.mockRejectedValue(
+            new Prisma.PrismaClientKnownRequestError('Record not found', {
+                code: 'P2025',
+                clientVersion: 'test',
+            }),
+        );
+
+        await expect(service.desativarUsuario(404))
             .rejects.toBeInstanceOf(NotFoundException);
     });
 

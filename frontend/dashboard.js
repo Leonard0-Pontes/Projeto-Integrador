@@ -21,6 +21,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const elGrafico = document.getElementById('grafico-atendimentos');
     const elLista = document.getElementById('ultimas-solicitacoes');
     const elRodape = document.getElementById('rodape-atualizacao');
+    const listaUsuariosAdmin = document.getElementById('lista-usuarios-admin');
+    const listaDisciplinasAdmin = document.getElementById('lista-disciplinas-admin');
+    const mensagemUsuariosAdmin = document.getElementById('mensagemUsuariosAdmin');
+    const mensagemDisciplinasAdmin = document.getElementById('mensagemDisciplinasAdmin');
+
+    function lerIdUsuarioAtual() {
+        try {
+            const parte = token.split('.')[1];
+            if (!parte) return null;
+
+            const base64 = parte
+                .replace(/-/g, '+')
+                .replace(/_/g, '/')
+                .padEnd(Math.ceil(parte.length / 4) * 4, '=');
+            const bytes = Uint8Array.from(atob(base64), caractere =>
+                caractere.charCodeAt(0),
+            );
+            const payload = JSON.parse(new TextDecoder().decode(bytes));
+            return Number.isSafeInteger(payload.sub) ? payload.sub : null;
+        } catch (error) {
+            console.error('[dashboard] não foi possível ler o usuário da sessão:', error);
+            return null;
+        }
+    }
+
+    const usuarioAtualId = lerIdUsuarioAtual();
 
     const formatarData = (iso) => {
         if (!iso) return '—';
@@ -122,6 +148,181 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/'/g, '&#39;');
     }
 
+    async function requisicaoAdmin(endpoint, opcoes = {}) {
+        const resposta = await fetch(`${API_URL}${endpoint}`, {
+            ...opcoes,
+            headers: {
+                ...opcoes.headers,
+                Authorization: `Bearer ${token}`,
+            },
+        });
+
+        if (resposta.status === 401) {
+            sessionStorage.removeItem('token');
+            window.location.href = 'login.html';
+            throw new Error('Sessão expirada. Faça login novamente.');
+        }
+
+        if (!resposta.ok) {
+            let mensagem = `A solicitação falhou (HTTP ${resposta.status}).`;
+            try {
+                const corpo = await resposta.json();
+                if (typeof corpo.message === 'string') {
+                    mensagem = corpo.message;
+                }
+            } catch {
+                // Mantém a mensagem com o status HTTP quando a resposta não contém JSON.
+            }
+            throw new Error(mensagem);
+        }
+
+        return resposta.json();
+    }
+
+    function renderizarUsuariosAdmin(usuarios) {
+        if (usuarios.length === 0) {
+            listaUsuariosAdmin.innerHTML =
+                '<tr><td colspan="4" class="text-body-secondary">Nenhum usuário cadastrado.</td></tr>';
+            return;
+        }
+
+        listaUsuariosAdmin.innerHTML = usuarios.map((usuario) => {
+            const ativo = usuario.ativo === true;
+            const id = Number(usuario.id);
+            let acao = '<span class="text-body-secondary">—</span>';
+
+            if (ativo && id === usuarioAtualId) {
+                acao = '<span class="text-body-secondary">Sessão atual</span>';
+            } else if (ativo) {
+                acao = `
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                        data-usuario-id="${escapeHtml(id)}">Excluir</button>
+                `;
+            }
+
+            return `
+                <tr>
+                    <td>${escapeHtml(usuario.nome)}</td>
+                    <td>${escapeHtml(usuario.funcao)}</td>
+                    <td>
+                        <span class="badge ${ativo ? 'text-bg-success' : 'text-bg-secondary'}">
+                            ${ativo ? 'Ativo' : 'Inativo'}
+                        </span>
+                    </td>
+                    <td>${acao}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderizarDisciplinasAdmin(disciplinas) {
+        if (disciplinas.length === 0) {
+            listaDisciplinasAdmin.innerHTML =
+                '<tr><td colspan="3" class="text-body-secondary">Nenhuma disciplina cadastrada.</td></tr>';
+            return;
+        }
+
+        listaDisciplinasAdmin.innerHTML = disciplinas.map((disciplina) => {
+            const ativo = disciplina.ativo === true;
+            const acao = ativo
+                ? `<button type="button" class="btn btn-sm btn-outline-danger"
+                    data-disciplina-id="${escapeHtml(disciplina.id)}">Excluir</button>`
+                : '<span class="text-body-secondary">—</span>';
+
+            return `
+                <tr>
+                    <td>${escapeHtml(disciplina.nome)}</td>
+                    <td>
+                        <span class="badge ${ativo ? 'text-bg-success' : 'text-bg-secondary'}">
+                            ${ativo ? 'Ativo' : 'Inativo'}
+                        </span>
+                    </td>
+                    <td>${acao}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function carregarUsuariosAdmin() {
+        try {
+            const usuarios = await requisicaoAdmin('/usuario');
+            if (!Array.isArray(usuarios)) {
+                throw new Error('A API retornou uma lista de usuários inválida.');
+            }
+            mensagemUsuariosAdmin.textContent = '';
+            renderizarUsuariosAdmin(usuarios);
+        } catch (erro) {
+            console.error('[dashboard] falha ao carregar usuários:', erro);
+            mensagemUsuariosAdmin.textContent =
+                erro instanceof Error ? erro.message : 'Não foi possível carregar os usuários.';
+            listaUsuariosAdmin.innerHTML =
+                '<tr><td colspan="4" class="text-danger">Falha ao carregar usuários.</td></tr>';
+        }
+    }
+
+    async function carregarDisciplinasAdmin() {
+        try {
+            const disciplinas = await requisicaoAdmin('/disciplina/admin');
+            if (!Array.isArray(disciplinas)) {
+                throw new Error('A API retornou uma lista de disciplinas inválida.');
+            }
+            mensagemDisciplinasAdmin.textContent = '';
+            renderizarDisciplinasAdmin(disciplinas);
+        } catch (erro) {
+            console.error('[dashboard] falha ao carregar disciplinas:', erro);
+            mensagemDisciplinasAdmin.textContent =
+                erro instanceof Error ? erro.message : 'Não foi possível carregar as disciplinas.';
+            listaDisciplinasAdmin.innerHTML =
+                '<tr><td colspan="3" class="text-danger">Falha ao carregar disciplinas.</td></tr>';
+        }
+    }
+
+    listaUsuariosAdmin.addEventListener('click', async (evento) => {
+        if (!(evento.target instanceof Element)) return;
+        const botao = evento.target.closest('button[data-usuario-id]');
+        if (!(botao instanceof HTMLButtonElement)) return;
+
+        const id = Number(botao.dataset.usuarioId);
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            mensagemUsuariosAdmin.textContent = 'Identificador de usuário inválido.';
+            return;
+        }
+        if (!window.confirm('Deseja realmente excluir este usuário?')) return;
+
+        botao.disabled = true;
+        try {
+            await requisicaoAdmin(`/usuario/${id}`, { method: 'PATCH' });
+            await carregarUsuariosAdmin();
+        } catch (erro) {
+            mensagemUsuariosAdmin.textContent =
+                erro instanceof Error ? erro.message : 'Não foi possível excluir o usuário.';
+            botao.disabled = false;
+        }
+    });
+
+    listaDisciplinasAdmin.addEventListener('click', async (evento) => {
+        if (!(evento.target instanceof Element)) return;
+        const botao = evento.target.closest('button[data-disciplina-id]');
+        if (!(botao instanceof HTMLButtonElement)) return;
+
+        const id = Number(botao.dataset.disciplinaId);
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            mensagemDisciplinasAdmin.textContent = 'Identificador de disciplina inválido.';
+            return;
+        }
+        if (!window.confirm('Deseja realmente excluir esta disciplina?')) return;
+
+        botao.disabled = true;
+        try {
+            await requisicaoAdmin(`/disciplina/${id}`, { method: 'PATCH' });
+            await carregarDisciplinasAdmin();
+        } catch (erro) {
+            mensagemDisciplinasAdmin.textContent =
+                erro instanceof Error ? erro.message : 'Não foi possível excluir a disciplina.';
+            botao.disabled = false;
+        }
+    });
+
     async function carregarDashboard() {
         try {
             const resposta = await fetch(`${API_URL}/dashboard/indicadores`, {
@@ -175,6 +376,8 @@ document.addEventListener('DOMContentLoaded', () => {
             elRodape.textContent = 'Falha ao carregar dados do dashboard.';
         }
     }
+    carregarUsuariosAdmin();
+    carregarDisciplinasAdmin();
     carregarDashboard();
     setInterval(carregarDashboard, 60_000);
 });

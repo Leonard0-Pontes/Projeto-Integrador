@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { funcaoUsuario, modalidadePref } from 'src/generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { CriarSolicitacaoDto } from './dtos/criar-solicitacao.dto';
@@ -19,7 +19,31 @@ describe('SolicitacaoService', () => {
   const service = new SolicitacaoService(prisma as unknown as PrismaService);
 
   beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-12-02T15:00:00.000Z'));
     jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('rejeita data passada sem consultar disciplina ou criar solicitação', async () => {
+    await expect(
+      service.criar(
+        {
+          disciplina_id: 3,
+          assunto: 'Álgebra',
+          data_preferida: '2026-12-01',
+          horario_preferido: '14:30',
+          modalidade_preferida: modalidadePref.Online,
+        },
+        8,
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(prisma.disciplinas.findFirst).not.toHaveBeenCalled();
+    expect(prisma.solicitacoes.create).not.toHaveBeenCalled();
   });
 
   it('não cria solicitação para disciplina ausente ou inativa', async () => {

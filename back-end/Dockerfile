@@ -17,8 +17,6 @@ EXPOSE 3000
 
 CMD ["/bin/sh", "-c", "npx prisma migrate deploy && npm run start:prod"]
 
-
-
 #Localhost
 
 #FROM node:20-alpine AS builder

@@ -12,29 +12,13 @@ export class MonitoriaService {
   constructor(private readonly prisma: PrismaService) { }
 
   async criar(dados: CriarMonitoriaDto, monitorId: number) {
-    const solicitacao = await this.prisma.solicitacoes.findUnique({
-      where: { id: dados.solicitacao_id },
-    });
+    const hoje = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
 
-    if (!solicitacao) {
-      throw new NotFoundException('Solicitação não encontrada.');
-    }
-    if (solicitacao.status !== statusSolicit.Pendente) {
-      throw new BadRequestException('Esta solicitação já foi aceita ou não está disponível.');
-    }
-
-    const vinculo = await this.prisma.usuario_Disciplina.findFirst({
-      where: {
-        usuario_id: monitorId,
-        disciplina_id: solicitacao.disciplina_id,
-        funcao: funcaoUsuario.Monitor,
-        ativo: true,
-      },
-      select: { id: true },
-    });
-    if (!vinculo) {
+    if (dados.data < hoje) {
       throw new BadRequestException(
-        'Você não está vinculado a esta disciplina.',
+        'Não é possível agendar monitoria para uma data passada.',
       );
     }
 
@@ -61,64 +45,155 @@ export class MonitoriaService {
 
     const inicioEmMinutos = horarioEmMinutos(dados.horario_inicio);
     const fimEmMinutos = horarioEmMinutos(dados.horario_fim);
+
     if (fimEmMinutos <= inicioEmMinutos) {
       throw new BadRequestException(
         'O horário de fim deve ser posterior ao horário de início.',
       );
     }
 
+    const dataMonitoria = paraData(dados.data);
+    const diaSeguinte = new Date(dataMonitoria.getTime() + 24 * 60 * 60 * 1000);
+    const horarioInicio = paraHorario(dados.horario_inicio);
+    const horarioFim = paraHorario(dados.horario_fim);
     const agora = new Date();
+
     try {
-      return await this.prisma.$transaction(async (tx) => {
-        const monitoria = await tx.monitoria.create({
-          data: {
-            solicitacao_id: solicitacao.id,
-            monitor_id: monitorId,
-            data: paraData(dados.data),
-            horario_inicio: paraHorario(dados.horario_inicio),
-            horario_fim: paraHorario(dados.horario_fim),
-            modalidade: dados.modalidade,
-            local: dados.modalidade === 'Presencial'
-              ? dados.local!.trim()
-              : '',
-            link: dados.modalidade === 'Online'
-              ? dados.link!
-              : null,
-            status: statusMonitor.Marcada,
-            criado_em: agora,
-            atualizado_em: agora,
-            participantes: {
-              create: {
-                aluno: { connect: { id: solicitacao.aluno_id } },
-                criado_em: agora,
+      return await this.prisma.$transaction(
+        async (tx) => {
+          const solicitacao = await tx.solicitacoes.findUnique({
+            where: { id: dados.solicitacao_id },
+          });
+
+          if (!solicitacao) {
+            throw new NotFoundException('Solicitação não encontrada.');
+          }
+          if (solicitacao.status !== statusSolicit.Pendente) {
+            throw new BadRequestException(
+              'Esta solicitação já foi aceita ou não está disponível.',
+            );
+          }
+
+          const vinculo = await tx.usuario_Disciplina.findFirst({
+            where: {
+              usuario_id: monitorId,
+              disciplina_id: solicitacao.disciplina_id,
+              funcao: funcaoUsuario.Monitor,
+              ativo: true,
+            },
+            select: { id: true },
+          });
+
+          if (!vinculo) {
+            throw new BadRequestException(
+              'Você não está vinculado a esta disciplina.',
+            );
+          }
+
+          const conflitoMonitor = await tx.monitoria.findFirst({
+            where: {
+              monitor_id: monitorId,
+              status: statusMonitor.Marcada,
+              data: { gte: dataMonitoria, lt: diaSeguinte },
+              horario_inicio: { lt: horarioFim },
+              horario_fim: { gt: horarioInicio },
+            },
+            select: { id: true },
+          });
+
+          if (conflitoMonitor) {
+            throw new ConflictException(
+              'Você já tem uma monitoria marcada nesse horário.',
+            );
+          }
+
+          const conflitoAluno = await tx.participante_Monitoria.findFirst({
+            where: {
+              aluno_id: solicitacao.aluno_id,
+              ativo: true,
+              monitoria: {
+                is: {
+                  status: statusMonitor.Marcada,
+                  data: { gte: dataMonitoria, lt: diaSeguinte },
+                  horario_inicio: { lt: horarioFim },
+                  horario_fim: { gt: horarioInicio },
+                },
               },
             },
-          },
-          include: {
-            solicitacao: true,
-            monitor: {
-              select: { id: true, nome: true, email: true },
+            select: { monitoria_id: true },
+          });
+
+          if (conflitoAluno) {
+            throw new ConflictException(
+              'O aluno já está inscrito em uma monitoria nesse horário.',
+            );
+          }
+
+          const solicitacaoAceita = await tx.solicitacoes.updateMany({
+            where: {
+              id: solicitacao.id,
+              status: statusSolicit.Pendente,
             },
-          },
-        });
-        await tx.solicitacoes.update({
-          where: { id: solicitacao.id },
-          data: {
-            status: statusSolicit.Aceita,
-            atualizado_em: agora,
-          },
-        });
-        return monitoria;
-      });
-    } catch (error: unknown) {
-      if (
-        error &&
-        typeof error === 'object' &&
-        'code' in error &&
-        error.code === 'P2002'
-      ) {
-        throw new BadRequestException('Esta solicitação já possui uma monitoria.');
+            data: {
+              status: statusSolicit.Aceita,
+              atualizado_em: agora,
+            },
+          });
+
+          if (solicitacaoAceita.count === 0) {
+            throw new ConflictException(
+              'Esta solicitação já foi aceita por outro monitor.',
+            );
+          }
+
+          return tx.monitoria.create({
+            data: {
+              solicitacao_id: solicitacao.id,
+              monitor_id: monitorId,
+              data: dataMonitoria,
+              horario_inicio: horarioInicio,
+              horario_fim: horarioFim,
+              modalidade: dados.modalidade,
+              local: dados.modalidade === modalidadePref.Presencial
+                ? dados.local!.trim()
+                : '',
+              link: dados.modalidade === modalidadePref.Online
+                ? dados.link!
+                : null,
+              status: statusMonitor.Marcada,
+              criado_em: agora,
+              atualizado_em: agora,
+              participantes: {
+                create: {
+                  aluno: { connect: { id: solicitacao.aluno_id } },
+                  criado_em: agora,
+                },
+              },
+            },
+            include: {
+              solicitacao: true,
+              monitor: {
+                select: { id: true, nome: true, email: true },
+              },
+            },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2034') {
+          throw new ConflictException(
+            'A agenda foi alterada durante o agendamento. Atualize e tente novamente.',
+          );
+        }
+        if (error.code === 'P2002') {
+          throw new ConflictException(
+            'Esta solicitação já possui uma monitoria.',
+          );
+        }
       }
+
       throw error;
     }
   }
@@ -280,7 +355,14 @@ export class MonitoriaService {
         async (tx) => {
           const monitoria = await tx.monitoria.findUnique({
             where: { id },
-            select: { id: true, monitor_id: true, status: true },
+            select: {
+              id: true,
+              monitor_id: true,
+              status: true,
+              data: true,
+              horario_inicio: true,
+              horario_fim: true,
+            },
           });
           if (!monitoria) {
             throw new NotFoundException('Monitoria não encontrada.');
@@ -307,6 +389,27 @@ export class MonitoriaService {
           if (inscricao?.ativo) {
             throw new ConflictException(
               'Você já está inscrito nesta monitoria.',
+            );
+          }
+          const conflitoHorario = await tx.participante_Monitoria.findFirst({
+            where: {
+              aluno_id: alunoId,
+              ativo: true,
+              monitoria_id: { not: id },
+              monitoria: {
+                is: {
+                  status: statusMonitor.Marcada,
+                  data: monitoria.data,
+                  horario_inicio: { lt: monitoria.horario_fim },
+                  horario_fim: { gt: monitoria.horario_inicio },
+                },
+              },
+            },
+            select: { monitoria_id: true },
+          });
+          if (conflitoHorario) {
+            throw new ConflictException(
+              'Você já está inscrito em uma monitoria nesse horário.',
             );
           }
           const quantidade = await tx.participante_Monitoria.count({

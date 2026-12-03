@@ -8,6 +8,14 @@ import { paraData, paraHorario } from 'src/common/utils/funcoes-comuns.util';
 export class SolicitacaoService {
   constructor(private readonly prisma: PrismaService) { }
   async criar(dados: CriarSolicitacaoDto, userId: number) {
+    const hoje = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+    if (dados.data_preferida < hoje) {
+      throw new BadRequestException(
+        'Não é possível criar uma solicitação para uma data passada.',
+      );
+    }
     const disciplina = await this.prisma.disciplinas.findFirst({
       where: {
         id: dados.disciplina_id,

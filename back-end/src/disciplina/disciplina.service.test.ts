@@ -1,5 +1,7 @@
 import type { PrismaService } from '../prisma/prisma.service';
 import type { CriarDisciplinaDto } from './dtos/criar-disciplina.dto';
+import { NotFoundException } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
 import { DisciplinaService } from './disciplina.service';
 
 describe('DisciplinaService', () => {
@@ -7,6 +9,7 @@ describe('DisciplinaService', () => {
         disciplinas: {
             create: jest.fn(),
             findMany: jest.fn(),
+            update: jest.fn(),
         },
     };
 
@@ -66,5 +69,57 @@ describe('DisciplinaService', () => {
                 codigo: true,
             },
         });
+    });
+
+    it('lista todas as disciplinas com o estado ativo', async () => {
+        const disciplinas = [
+            { id: 1, nome: 'Cálculo I', ativo: true },
+            { id: 2, nome: 'Física I', ativo: false },
+        ];
+        prisma.disciplinas.findMany.mockResolvedValue(disciplinas);
+
+        await expect(service.listarTodas()).resolves.toEqual(disciplinas);
+
+        expect(prisma.disciplinas.findMany).toHaveBeenCalledWith({
+            orderBy: { id: 'asc' },
+            select: { id: true, nome: true, ativo: true },
+        });
+    });
+
+    it('desativa uma disciplina sem removê-la do banco', async () => {
+        prisma.disciplinas.update.mockResolvedValue({
+            id: 1,
+            nome: 'Cálculo I',
+            ativo: false,
+        });
+
+        await expect(service.desativar(1)).resolves.toMatchObject({
+            id: 1,
+            ativo: false,
+        });
+
+        expect(prisma.disciplinas.update).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { id: 1 },
+                data: expect.objectContaining({ ativo: false }),
+                select: expect.objectContaining({
+                    id: true,
+                    nome: true,
+                    ativo: true,
+                }),
+            }),
+        );
+    });
+
+    it('retorna NotFoundException ao desativar disciplina inexistente', async () => {
+        prisma.disciplinas.update.mockRejectedValue(
+            new Prisma.PrismaClientKnownRequestError('Record not found', {
+                code: 'P2025',
+                clientVersion: 'test',
+            }),
+        );
+
+        await expect(service.desativar(404))
+            .rejects.toBeInstanceOf(NotFoundException);
     });
 });

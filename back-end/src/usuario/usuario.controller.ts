@@ -1,4 +1,4 @@
-import { Controller, Body, Post, UseGuards, Patch, Param, ParseIntPipe, Get, Req, Delete } from '@nestjs/common';
+import { Controller, Body, Post, UseGuards, Patch, Param, ParseIntPipe, Get, Req, Delete, ForbiddenException } from '@nestjs/common';
 import { UsuarioService } from './usuario.service';
 import { CriarUsuarioDto } from './dtos/criar-usuario.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
@@ -67,6 +67,21 @@ export class UsuarioController {
             request.user.funcao,
             disciplinaId,
         );
+    }
+
+    @UseGuards(JwtAuthGuard, AdminGuard)
+    @Patch(':id')
+    desativarUsuario(
+        @Param('id', ParseIntPipe) id: number,
+        @Req() request: RequisicaoAutenticada,
+    ) {
+        if (request.user.id === id) {
+            throw new ForbiddenException(
+                'Não é permitido desativar a própria conta.',
+            );
+        }
+
+        return this.usuariosService.desativarUsuario(id);
     }
 
     @UseGuards(JwtAuthGuard, AdminGuard)
