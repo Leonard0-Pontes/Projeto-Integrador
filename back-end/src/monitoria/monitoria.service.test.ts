@@ -13,6 +13,7 @@ import { Prisma } from 'src/generated/prisma/client';
 import type { PrismaService } from 'src/prisma/prisma.service';
 import type { CriarMonitoriaDto } from './dtos/criar-monitoria.dto';
 import { MonitoriaService } from './monitoria.service';
+import { CacheService } from '../cache/cache.service';
 
 describe('MonitoriaService', () => {
     const prisma = {
@@ -51,7 +52,11 @@ describe('MonitoriaService', () => {
         },
     };
 
-    const service = new MonitoriaService(prisma as unknown as PrismaService);
+    const cache = new CacheService();
+    const service = new MonitoriaService(
+        prisma as unknown as PrismaService,
+        cache,
+    );
 
     const solicitacaoPendente = {
         id: 5,
@@ -78,6 +83,7 @@ describe('MonitoriaService', () => {
         jest.useFakeTimers();
         jest.setSystemTime(new Date('2026-12-02T15:00:00.000Z'));
         jest.resetAllMocks();
+        cache.limpar();
 
         prisma.$transaction.mockImplementation(async callback =>
             callback(transacao),
@@ -279,6 +285,20 @@ describe('MonitoriaService', () => {
             );
         });
 
+        it('invalida caches de monitorias e solicitações após agendar', async () => {
+            const buscarCache = jest.fn().mockResolvedValue([]);
+
+            await cache.obterOuCriar('monitorias:listar:Monitor:11', buscarCache);
+            await cache.obterOuCriar('solicitacoes:listar:Monitor:11', buscarCache);
+
+            await service.criar(dadosMonitoria(), 11);
+
+            await cache.obterOuCriar('monitorias:listar:Monitor:11', buscarCache);
+            await cache.obterOuCriar('solicitacoes:listar:Monitor:11', buscarCache);
+
+            expect(buscarCache).toHaveBeenCalledTimes(4);
+        });
+
         it('rejeita quando a solicitação já possui monitoria', async () => {
             transacao.monitoria.create.mockRejectedValue(
                 new Prisma.PrismaClientKnownRequestError(
@@ -316,6 +336,42 @@ describe('MonitoriaService', () => {
                 }),
             );
         });
+    });
+
+
+        it('reutiliza a listagem de monitorias armazenada no cache', async () => {
+            const resultado = [{ id: 20 }];
+            prisma.monitoria.findMany.mockResolvedValue(resultado);
+
+            const primeiraConsulta = await service.listar(11, funcaoUsuario.Monitor);
+            const segundaConsulta = await service.listar(11, funcaoUsuario.Monitor);
+
+            expect(primeiraConsulta).toEqual(resultado);
+            expect(segundaConsulta).toEqual(resultado);
+            expect(prisma.monitoria.findMany).toHaveBeenCalledTimes(1);
+        });
+
+    it('invalida a listagem depois de concluir uma monitoria', async () => {
+        prisma.monitoria.findMany
+            .mockResolvedValueOnce([{ id: 20, status: statusMonitor.Marcada }])
+            .mockResolvedValueOnce([{ id: 20, status: statusMonitor.Concluida }]);
+        prisma.monitoria.findFirst.mockResolvedValue({
+            id: 20,
+            status: statusMonitor.Marcada,
+        });
+        prisma.monitoria.update.mockResolvedValue({
+            id: 20,
+            status: statusMonitor.Concluida,
+        });
+
+        await service.listar(11, funcaoUsuario.Monitor);
+        await service.concluir(20, 11);
+        const resultadoAtualizado = await service.listar(11, funcaoUsuario.Monitor);
+
+        expect(resultadoAtualizado).toEqual([
+            { id: 20, status: statusMonitor.Concluida },
+        ]);
+        expect(prisma.monitoria.findMany).toHaveBeenCalledTimes(2);
     });
 
     describe('listarDisponiveis', () => {

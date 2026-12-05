@@ -3,6 +3,7 @@ import { funcaoUsuario, modalidadePref } from 'src/generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { CriarSolicitacaoDto } from './dtos/criar-solicitacao.dto';
 import { SolicitacaoService } from './solicitacao.service';
+import { CacheService } from '../cache/cache.service';
 
 describe('SolicitacaoService', () => {
   const prisma = {
@@ -16,12 +17,17 @@ describe('SolicitacaoService', () => {
     },
   };
 
-  const service = new SolicitacaoService(prisma as unknown as PrismaService);
+  const cache = new CacheService();
+  const service = new SolicitacaoService(
+    prisma as unknown as PrismaService,
+    cache,
+  );
 
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-12-02T15:00:00.000Z'));
     jest.clearAllMocks();
+    cache.limpar();
   });
 
   afterEach(() => {
@@ -113,6 +119,43 @@ describe('SolicitacaoService', () => {
     expect(prisma.solicitacoes.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: {} }),
     );
+  });
+
+
+  it('reutiliza a listagem armazenada no cache', async () => {
+    const resultado = [{ id: 21 }];
+    prisma.solicitacoes.findMany.mockResolvedValue(resultado);
+
+    const primeiraConsulta = await service.listar(8, funcaoUsuario.Aluno);
+    const segundaConsulta = await service.listar(8, funcaoUsuario.Aluno);
+
+    expect(primeiraConsulta).toEqual(resultado);
+    expect(segundaConsulta).toEqual(resultado);
+    expect(prisma.solicitacoes.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it('invalida a listagem depois de criar uma solicitação', async () => {
+    prisma.solicitacoes.findMany
+      .mockResolvedValueOnce([{ id: 20 }])
+      .mockResolvedValueOnce([{ id: 20 }, { id: 21 }]);
+    prisma.disciplinas.findFirst.mockResolvedValue({ id: 3 });
+    prisma.solicitacoes.create.mockResolvedValue({ id: 21 });
+
+    await service.listar(8, funcaoUsuario.Aluno);
+    await service.criar(
+      {
+        disciplina_id: 3,
+        assunto: 'Álgebra',
+        data_preferida: '2026-12-10',
+        horario_preferido: '14:30',
+        modalidade_preferida: modalidadePref.Online,
+      },
+      8,
+    );
+    const resultadoAtualizado = await service.listar(8, funcaoUsuario.Aluno);
+
+    expect(resultadoAtualizado).toEqual([{ id: 20 }, { id: 21 }]);
+    expect(prisma.solicitacoes.findMany).toHaveBeenCalledTimes(2);
   });
 
   it('não retorna solicitação de outro aluno', async () => {

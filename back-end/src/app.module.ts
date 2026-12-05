@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from "./prisma/prisma.module";
 import { DashboardModule } from './dashboard/dashboard.module';
+import { CacheModule } from './cache/cache.module';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true }),
@@ -18,7 +19,8 @@ import { DashboardModule } from './dashboard/dashboard.module';
     SolicitacaoModule,
     AuthModule,
     PrismaModule,
-    DashboardModule],
+    DashboardModule,
+    CacheModule],
   controllers: [AppController],
   providers: [AppService],
 })
