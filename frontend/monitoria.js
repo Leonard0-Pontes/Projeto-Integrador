@@ -256,7 +256,7 @@
         try {
             const monitorias = await requisicao('/monitorias');
             if (!Array.isArray(monitorias) || monitorias.length === 0) {
-                mostrarEstadoMinhas('info', 'Você ainda não está oferecendo monitorias.');
+                mostrarEstadoMinhas('secondary', 'Você ainda não está oferecendo monitorias.');
                 return true;
             }
             ocultarEstadoMinhas();
@@ -276,7 +276,7 @@
         try {
             const monitorias = await requisicao('/monitorias/disponiveis');
             if (!Array.isArray(monitorias) || monitorias.length === 0) {
-                mostrarEstado('info', 'Não há monitorias disponíveis no momento.');
+                mostrarEstado('secondary', 'Não há monitorias disponíveis no momento.');
                 return;
             }
             ocultarEstado();

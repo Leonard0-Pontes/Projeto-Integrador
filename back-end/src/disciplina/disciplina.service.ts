@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CriarDisciplinaDto } from './dtos/criar-disciplina.dto';
+import { Prisma } from 'src/generated/prisma/client';
 
 @Injectable()
 export class DisciplinaService {
@@ -35,5 +36,42 @@ export class DisciplinaService {
                 codigo: true,
             },
         });
+    }
+
+    async listarTodas() {
+        return this.prisma.disciplinas.findMany({
+            orderBy: { id: 'asc' },
+            select: {
+                id: true,
+                nome: true,
+                ativo: true,
+            },
+        });
+    }
+
+    async desativar(id: number) {
+        try {
+            return await this.prisma.disciplinas.update({
+                where: { id },
+                data: {
+                    ativo: false,
+                    atualizado_em: new Date(),
+                },
+                select: {
+                    id: true,
+                    nome: true,
+                    ativo: true,
+                    atualizado_em: true,
+                },
+            });
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2025'
+            ) {
+                throw new NotFoundException('Disciplina não encontrada.');
+            }
+            throw error;
+        }
     }
 }

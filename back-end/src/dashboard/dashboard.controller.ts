@@ -1,17 +1,15 @@
-import { Controller, Get, UseGuards, Req, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
 
 @Controller('dashboard')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, AdminGuard)
 export class DashboardController {
     constructor(private readonly dashboardService: DashboardService) { }
 
     @Get('indicadores')
-    async getIndicadores(@Req() req: any) {
-        if (!req.user?.is_admin) {
-            throw new ForbiddenException('Apenas administradores acessam o dashboard.');
-        }
+    async getIndicadores() {
         return this.dashboardService.getIndicadores();
     }
 }

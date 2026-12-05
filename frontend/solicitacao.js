@@ -147,7 +147,7 @@
                     localStorage.getItem(chaveRecusa(solicitacao.id)) !== '1';
             });
             if (visiveis.length === 0) {
-                mostrarAviso('info', ehMonitor ? 'Não há solicitações pendentes visíveis.' : 'Você ainda não possui solicitações.');
+                mostrarAviso('secondary', ehMonitor ? 'Não há solicitações pendentes.' : 'Você ainda não possui solicitações.');
                 return;
             }
             visiveis.forEach(adicionarCardNaTela);
@@ -157,6 +157,12 @@
     }
 
     const formSolicitacao = document.getElementById('criarSolicita');
+    const campoDataSolicitacao = document.getElementById('data');
+    if (campoDataSolicitacao instanceof HTMLInputElement) {
+        campoDataSolicitacao.min = new Intl.DateTimeFormat('sv-SE', {
+            timeZone: 'America/Sao_Paulo',
+        }).format(new Date());
+    }
 
     if (formSolicitacao) {
         formSolicitacao.addEventListener('submit', async (event) => {
@@ -206,7 +212,7 @@
         });
         atualizarContador();
     }
-    
+
     document.addEventListener('DOMContentLoaded', () => {
         carregarSolicitacoes();
         carregarDisciplinas().catch((error) => {

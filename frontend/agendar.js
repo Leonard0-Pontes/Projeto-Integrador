@@ -11,6 +11,9 @@
     const botaoAgendar = document.getElementById('btnAgendar');
 
     const campoData = document.getElementById('data');
+    campoData.min = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
     const campoHorarioInicio = document.getElementById('horarioInicio');
     const campoHorarioFim = document.getElementById('horarioFim');
     const campoModalidade = document.getElementById('modalidade');
@@ -128,10 +131,7 @@
                 selectSolicitacao.appendChild(opcao);
             });
             if (pendentes.length === 0) {
-                mostrarMensagem(
-                    'info',
-                    'Não há solicitações pendentes para agendar.',
-                );
+                mostrarMensagem('secondary', 'Não há solicitações pendentes para agendar.');
                 return;
             }
             const solicitacaoNaUrl = Number(

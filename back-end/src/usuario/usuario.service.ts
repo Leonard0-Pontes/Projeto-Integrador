@@ -30,8 +30,8 @@ export class UsuarioService {
     }
 
     async buscarUsuarioLogin(email: string) {
-        return this.prisma.usuario.findUnique({
-            where: { email },
+        return this.prisma.usuario.findFirst({
+            where: { email, ativo: true },
         });
     }
 
@@ -81,7 +81,11 @@ export class UsuarioService {
 
     async listarDisciplinas(usuarioId: number, funcao: funcaoUsuario) {
         const vinculos = await this.prisma.usuario_Disciplina.findMany({
-            where: { usuario_id: usuarioId, funcao },
+            where: {
+                usuario_id: usuarioId,
+                funcao,
+                disciplina: { is: { ativo: true } },
+            },
             select: {
                 disciplina: {
                     select: { id: true, nome: true, codigo: true },
@@ -235,6 +239,33 @@ export class UsuarioService {
                 error.code === 'P2025'
             ) {
                 throw new NotFoundException("Usuário não encontrado.");
+            }
+            throw error;
+        }
+    }
+
+    async desativarUsuario(id: number) {
+        try {
+            return await this.prisma.usuario.update({
+                where: { id },
+                data: {
+                    ativo: false,
+                    atualizado_em: new Date(),
+                },
+                select: {
+                    id: true,
+                    nome: true,
+                    funcao: true,
+                    ativo: true,
+                    atualizado_em: true,
+                },
+            });
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2025'
+            ) {
+                throw new NotFoundException('Usuário não encontrado.');
             }
             throw error;
         }
