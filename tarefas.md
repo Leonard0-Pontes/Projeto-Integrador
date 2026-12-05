@@ -1,54 +1,11 @@
 # Lista de Tarefas — Gerenciador de Monitoria (Projeto Integrador IFRN)
 
-
 ## Front-end
-
-### Telas
-- [x] Tela de **Login** (E-mail e senha)
-- [x] Tela de **Cadastro** 
-  - [x] Campos: Nome, e-mail, senha, curso, período, disciplinas de interesse
-- [ ] Tela **Home / Dashboard**
-  - [ ] Listagem de solicitações pendentes (para monitores)
-  - [ ] Atalhos para "Minhas Monitorias" e "Minhas Solicitações"
-- [ ] Tela de **Perfil do Usuário**
-  - [x] Exibição de dados (Nome, Curso, Período)
-  - [ ] Listagem das disciplinas que o usuário oferece monitoria
-  - [x] Botão de Logout
-- [x] Tela de **Solicitação de Monitoria** (Aluno)
-  - [x] Formulário: Disciplina, assunto, descrição da dificuldade, data/horário de preferência, modalidade (Presencial/Online), local/link
-- [ ] Tela de **Oferta / Detalhes da Solicitação** (Monitor)
-  - [ ] Visualizar detalhes da solicitação
-  - [ ] Botão "Aceitar monitoria"
-- [ ] Tela de **Agendamento**
-  - [ ] Definição de local/link (Meet) e confirmação de data/horário
-- [ ] Tela de **Consulta de Monitorias**
-  - [ ] Tabela "Minhas Solicitações" (com status)
-  - [ ] Tabela "Minhas Monitorias" (como monitor)
-- [ ] Tela de **Administração** (Admin)
-  - [ ] CRUD de usuários (adicionar administrador)
-  - [ ] CRUD de disciplinas
-  - [ ] Visualização geral de solicitações e monitorias
-  - [ ] Dashboard do sistemas
-
-### Acessibilidade (ULTIMA PARTE)
-- [ ] Adicionar atributos `alt` em todas as imagens e ícones
-- [ ] Garantir contraste adequado de cores (WCAG AA)
-- [ ] Navegação completa por teclado
-- [ ] Uso correto de tags semânticas (`<header>`, `<main>`, `<nav>`)
-- [ ] `aria-label` em botões de ação (ex: ícones de editar/excluir)
-- [ ] Labels associados aos inputs no formulário de solicitação
-- [ ] Mensagens de erro e de sucesso acessíveis (via `aria-live`)
 
 ### Responsividade
 - [ ] Layout mobile-first (essencial para alunos acessando via celular)
 - [ ] Tabelas de monitorias com scroll horizontal controlado em telas pequenas
 - [ ] Área de toque mínima de 44x44px para botões (ex: botão "Aceitar monitoria")
-
-### UI/UX
-- [x] Definir paleta de cores e tipografia do projeto
-- [x] Criar protótipo de baixa fidelidade
-- [ ] Feedback visual claro para os Status: `PENDENTE`, `ACEITA`, `AGENDADA`, `CONCLUÍDA`, `CANCELADA` (cancelada vermelha, pendente amarelada, aceita agendada e concluida como verde claro?)
-- [ ] Empty states (ex: "Você ainda não tem solicitações")
 
 ---
 
@@ -66,14 +23,10 @@
 - [ ] Cache em pelo menos 1 endpoint (luciano)
 
 ### Validação de Dados
-- [x] Validar formato de e-mail no cadastro
 - [ ] Validar campos obrigatórios na solicitação de monitoria (disciplina, assunto, data, horário)
 - [ ] Retornar mensagens de erro padronizadas via API
 
 ### Autenticação e Autorização
-- [x] Implementar autenticação via JWT (ou Spring Security Session)
-- [x] Hash de senha com BCrypt
-- [x] Middleware de autorização para rotas de Admin
 - [ ] Middleware para garantir que apenas o aluno dono da solicitação possa cancelá-la
 
 ### API REST / Endpoints
@@ -86,24 +39,6 @@
 - [ ] `PUT /solicitacoes/{id}/agendar`
 - [ ] `PUT /solicitacoes/{id}/cancelar`
 - [ ] Documentar API com Swagger/OpenAPI
-
-### Testes (Foco em Qualidade)
-- [ ] Testes unitários para a máquina de estados (Status da Monitoria)
-- [ ] teste de interface
-
----
-
-## Banco de Dados (PostgreSQL) (ENTREGUE)
-
-- [x] Modelagem do DER (Diagrama Entidade-Relacionamento)
-- [x] Tabela `usuarios` (id, nome, email, senha_hash, curso, periodo)
-- [x] Tabela `disciplinas` (id, nome)
-- [x] Tabela `usuario_disciplina` (Tabela associativa para disciplinas que o usuário oferece monitoria)
-- [x] Tabela `solicitacoes` (id, aluno_id, monitor_id, disciplina_id, assunto, descricao, data_preferencia, hora_preferencia, modalidade, local_link, status)
-- [x] Tabela `agendamentos` ou histórico de status (para rastrear quando mudou de PENDENTE para ACEITA, etc.)
-- [x] Definir chaves primárias e estrangeiras
-- [ ] Criar índices para colunas de busca frequente (ex: `status`, `data_preferencia`)
-- [x] Criar migrations versionadas
 
 ---
 
@@ -122,18 +57,3 @@
 - [ ] Manual do usuário (Aluno/Monitor/Admin)
 
 ---
-
-## Infraestrutura e DevOps (ENTREGUE)
-
-- [x] Configurar `Dockerfile` para o Front-end (React)
-- [x] Configurar `Dockerfile` para o Back-end (Spring Boot)
-- [x] Criar `docker-compose.yml` para subir App + Banco PostgreSQL de uma vez
-- [x] Configurar variáveis de ambiente (`.env.example`)
-- [ ] Configurar CI/CD (GitHub Actions) para rodar os testes a cada Pull Request
-- [x] Configurar gestão de tarefas no Trello (Colunas: *A fazer, Em andamento, Em revisão, Concluído*)
-
-## Extra
-
-- [ ] recuperaçao de conta
-- [ ] login com google
-- [ ] integração com google agendas
