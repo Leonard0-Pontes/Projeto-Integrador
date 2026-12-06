@@ -43,6 +43,7 @@ describe('Autenticação', () => {
         cy.intercept('POST', 'http://localhost:3000/auth/login', {
             statusCode: 401,
             body: { message: 'Não autorizado' },
+            delay: 500,
         }).as('login');
 
         cy.on('window:alert', mensagem => {
@@ -54,7 +55,14 @@ describe('Autenticação', () => {
         cy.get('#senha').type('senha-incorreta');
         cy.get('#loginForm').submit();
 
+        cy.get('#loginSubmit').should('be.disabled').and('have.attr', 'aria-busy', 'true');
+        cy.get('#loginSubmit [data-submit-label]').should('have.text', 'Entrando...');
+        cy.get('#loginSubmit .spinner-border').should('be.visible');
+
         cy.wait('@login');
+        cy.get('#loginSubmit').should('not.be.disabled').and('not.have.attr', 'aria-busy');
+        cy.get('#loginSubmit [data-submit-label]').should('have.text', 'Entrar');
+        cy.get('#loginSubmit .spinner-border').should('not.be.visible');
         cy.location('pathname').should('eq', '/login.html');
     });
 
@@ -77,6 +85,7 @@ describe('Autenticação', () => {
         cy.intercept('POST', 'http://localhost:3000/usuario', {
             statusCode: 201,
             body: { id: 42, email: 'ana@example.com' },
+            delay: 500,
         }).as('cadastro');
 
         cy.on('window:alert', mensagem => {
@@ -86,6 +95,10 @@ describe('Autenticação', () => {
         cy.visit('/cadastro.html');
         preencherCadastro('senha-segura', 'senha-segura');
         cy.get('#cadastroForm').submit();
+
+        cy.get('#cadastroSubmit').should('be.disabled').and('have.attr', 'aria-busy', 'true');
+        cy.get('#cadastroSubmit [data-submit-label]').should('have.text', 'Cadastrando...');
+        cy.get('#cadastroSubmit .spinner-border').should('be.visible');
 
         cy.wait('@cadastro').its('request.body').should('deep.equal', {
             nome: 'Ana Silva',
