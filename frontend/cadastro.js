@@ -3,6 +3,10 @@ const API_URL = window.APP_CONFIG.API_URL;
 const formulario = document.querySelector('#cadastroForm');
 
 if (formulario) {
+    const botaoEnviar = formulario.querySelector('#cadastroSubmit');
+    const textoBotao = botaoEnviar.querySelector('[data-submit-label]');
+    const indicadorCarregamento = botaoEnviar.querySelector('.spinner-border');
+
     formulario.addEventListener('submit', async (event) => {
         event.preventDefault();
 
@@ -25,6 +29,11 @@ if (formulario) {
             periodo: document.getElementById('periodo').value,
         };
 
+        botaoEnviar.disabled = true;
+        botaoEnviar.setAttribute('aria-busy', 'true');
+        textoBotao.textContent = 'Cadastrando...';
+        indicadorCarregamento.classList.remove('d-none');
+
         try {
             const response = await fetch(`${API_URL}/usuario`, {
                 method: 'POST',
@@ -46,6 +55,11 @@ if (formulario) {
         } catch (error) {
             console.error('Erro ao cadastrar usuário:', error);
             alert(error instanceof Error ? error.message : 'Não foi possível criar a conta.');
+        } finally {
+            botaoEnviar.disabled = false;
+            botaoEnviar.removeAttribute('aria-busy');
+            textoBotao.textContent = 'Cadastrar';
+            indicadorCarregamento.classList.add('d-none');
         }
     });
 }

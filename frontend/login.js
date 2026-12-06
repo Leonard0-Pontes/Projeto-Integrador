@@ -3,12 +3,20 @@ const API_URL = window.APP_CONFIG.API_URL;
 const formulario = document.querySelector('#loginForm');
 
 if (formulario) {
+    const botaoEnviar = formulario.querySelector('#loginSubmit');
+    const textoBotao = botaoEnviar.querySelector('[data-submit-label]');
+    const indicadorCarregamento = botaoEnviar.querySelector('.spinner-border');
 
     formulario.addEventListener('submit', async (event) => {
         event.preventDefault();
 
         const email = document.getElementById('email').value;
         const senha = document.getElementById('senha').value;
+
+        botaoEnviar.disabled = true;
+        botaoEnviar.setAttribute('aria-busy', 'true');
+        textoBotao.textContent = 'Entrando...';
+        indicadorCarregamento.classList.remove('d-none');
 
         try {
             const response = await fetch(`${API_URL}/auth/login`, {
@@ -32,6 +40,11 @@ if (formulario) {
         } catch (error) {
             console.error('Erro capturado no catch:', error);
             alert(error instanceof Error ? error.message : 'Não foi possível realizar o login.');
+        } finally {
+            botaoEnviar.disabled = false;
+            botaoEnviar.removeAttribute('aria-busy');
+            textoBotao.textContent = 'Entrar';
+            indicadorCarregamento.classList.add('d-none');
         }
     });
 }

@@ -4,12 +4,17 @@ import { Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CriarMonitoriaDto } from './dtos/criar-monitoria.dto';
 import { paraData, paraHorario, horarioEmMinutos } from 'src/common/utils/funcoes-comuns.util';
+import { CacheService } from 'src/cache/cache.service';
+
 
 const limiteParticipantes = 10;
 
 @Injectable()
 export class MonitoriaService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: CacheService = new CacheService(),
+  ) { }
 
   async criar(dados: CriarMonitoriaDto, monitorId: number) {
     const hoje = new Intl.DateTimeFormat('sv-SE', {
@@ -59,7 +64,7 @@ export class MonitoriaService {
     const agora = new Date();
 
     try {
-      return await this.prisma.$transaction(
+      const monitoriaCriada = await this.prisma.$transaction(
         async (tx) => {
           const solicitacao = await tx.solicitacoes.findUnique({
             where: { id: dados.solicitacao_id },
@@ -180,6 +185,9 @@ export class MonitoriaService {
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
+
+      this.invalidarCaches(true);
+      return monitoriaCriada;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2034') {
@@ -199,92 +207,111 @@ export class MonitoriaService {
   }
 
   async listar(userId: number, funcao: funcaoUsuario) {
-    return this.prisma.monitoria.findMany({
-      where:
-        funcao === funcaoUsuario.Monitor
-          ? { monitor_id: userId }
-          : { solicitacao: { aluno_id: userId } },
-      include: {
-        solicitacao: {
+    const chave = `monitorias:listar:${funcao}:${userId}`;
+
+    return this.cache.obterOuCriar(
+      chave,
+      () =>
+        this.prisma.monitoria.findMany({
+          where:
+            funcao === funcaoUsuario.Monitor
+              ? { monitor_id: userId }
+              : { solicitacao: { aluno_id: userId } },
           include: {
-            aluno: { select: { id: true, nome: true, email: true } },
-            disciplina: { select: { id: true, nome: true, codigo: true } },
+            solicitacao: {
+              include: {
+                aluno: { select: { id: true, nome: true, email: true } },
+                disciplina: { select: { id: true, nome: true, codigo: true } },
+              },
+            },
+            monitor: { select: { id: true, nome: true, email: true } },
           },
-        },
-        monitor: { select: { id: true, nome: true, email: true } },
-      },
-      orderBy: { data: 'asc' },
-    });
+          orderBy: { data: 'asc' },
+        }),
+    );
   }
 
   async listarDisponiveis(userId: number) {
-    const monitorias = await this.prisma.monitoria.findMany({
-      where: {
-        status: statusMonitor.Marcada,
-        monitor_id: { not: userId },
-      },
-      include: {
-        solicitacao: {
-          include: {
-            aluno: {
-              select: { id: true, nome: true },
-            },
-            disciplina: {
-              select: { id: true, nome: true, codigo: true },
-            },
-          },
-        },
-        monitor: {
-          select: { id: true, nome: true },
-        },
-        participantes: {
-          where: {
-            aluno_id: userId,
-            ativo: true,
-          },
-          select: { aluno_id: true },
-        },
-        _count: {
-          select: {
-            participantes: {
-              where: { ativo: true },
-            },
-          },
-        },
-      },
-      orderBy: { data: 'asc' },
-    });
+    const chave = `monitorias:disponiveis:${userId}`;
 
-    return monitorias.map(({ participantes, _count, ...monitoria }) => ({
-      ...monitoria,
-      participante_atual: participantes.length > 0,
-      participantes_ativos: _count.participantes,
-      limiteParticipantes,
-    }));
+    return this.cache.obterOuCriar(chave, async () => {
+      const monitorias = await this.prisma.monitoria.findMany({
+        where: {
+          status: statusMonitor.Marcada,
+          monitor_id: { not: userId },
+        },
+        include: {
+          solicitacao: {
+            include: {
+              aluno: {
+                select: { id: true, nome: true },
+              },
+              disciplina: {
+                select: { id: true, nome: true, codigo: true },
+              },
+            },
+          },
+          monitor: {
+            select: { id: true, nome: true },
+          },
+          participantes: {
+            where: {
+              aluno_id: userId,
+              ativo: true,
+            },
+            select: { aluno_id: true },
+          },
+          _count: {
+            select: {
+              participantes: {
+                where: { ativo: true },
+              },
+            },
+          },
+        },
+        orderBy: { data: 'asc' },
+      });
+
+      return monitorias.map(({ participantes, _count, ...monitoria }) => ({
+        ...monitoria,
+        participante_atual: participantes.length > 0,
+        participantes_ativos: _count.participantes,
+        limiteParticipantes,
+      }));
+    });
   }
 
   async buscarPorId(id: number, userId: number, funcao: funcaoUsuario) {
-    const monitoria = await this.prisma.monitoria.findFirst({
-      where: {
-        id,
-        ...(funcao === funcaoUsuario.Monitor
-          ? { monitor_id: userId }
-          : { solicitacao: { aluno_id: userId } }),
-      },
-      include: {
-        solicitacao: {
-          include: {
-            aluno: { select: { id: true, nome: true, email: true } },
-            disciplina: { select: { id: true, nome: true, codigo: true } },
+    const chave = `monitorias:buscar:${funcao}:${userId}:${id}`;
+
+    return this.cache.obterOuCriar(
+      chave,
+      async () => {
+        const monitoria = await this.prisma.monitoria.findFirst({
+          where: {
+            id,
+            ...(funcao === funcaoUsuario.Monitor
+              ? { monitor_id: userId }
+              : { solicitacao: { aluno_id: userId } }),
           },
-        },
-        monitor: { select: { id: true, nome: true, email: true } },
+          include: {
+            solicitacao: {
+              include: {
+                aluno: { select: { id: true, nome: true, email: true } },
+                disciplina: { select: { id: true, nome: true, codigo: true } },
+              },
+            },
+            monitor: { select: { id: true, nome: true, email: true } },
+          },
+        });
+
+        if (!monitoria) {
+          throw new NotFoundException('Monitoria não encontrada.');
+        }
+
+        return monitoria;
       },
-    });
-    if (!monitoria) {
-      throw new NotFoundException('Monitoria não encontrada.');
-    }
-    return monitoria;
+    );
   }
 
   async concluir(id: number, monitorId: number) {
@@ -297,13 +324,16 @@ export class MonitoriaService {
     if (monitoria.status !== statusMonitor.Marcada) {
       throw new BadRequestException('Apenas monitorias marcadas podem ser concluídas.');
     }
-    return this.prisma.monitoria.update({
+    const monitoriaAtualizada = await this.prisma.monitoria.update({
       where: { id },
       data: {
         status: statusMonitor.Concluida,
         atualizado_em: new Date(),
       },
     });
+
+    this.invalidarCaches();
+    return monitoriaAtualizada;
   }
 
   async cancelar(
@@ -339,7 +369,7 @@ export class MonitoriaService {
         'Esta monitoria já está cancelada.',
       );
     }
-    return this.prisma.monitoria.update({
+    const monitoriaAtualizada = await this.prisma.monitoria.update({
       where: { id },
       data: {
         status: statusMonitor.Cancelada,
@@ -347,11 +377,14 @@ export class MonitoriaService {
         atualizado_em: new Date(),
       },
     });
+
+    this.invalidarCaches();
+    return monitoriaAtualizada;
   }
 
   async entrarNaMonitoria(id: number, alunoId: number) {
     try {
-      return await this.prisma.$transaction(
+      const inscricao = await this.prisma.$transaction(
         async (tx) => {
           const monitoria = await tx.monitoria.findUnique({
             where: { id },
@@ -440,6 +473,9 @@ export class MonitoriaService {
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
+
+      this.invalidarCaches();
+      return inscricao;
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -454,7 +490,7 @@ export class MonitoriaService {
   }
 
   async sairDaMonitoria(id: number, alunoId: number) {
-    return this.prisma.$transaction(async (tx) => {
+    const resultado = await this.prisma.$transaction(async (tx) => {
       const monitoria = await tx.monitoria.findUnique({
         where: { id },
         select: {
@@ -491,5 +527,16 @@ export class MonitoriaService {
       }
       return { mensagem: 'Você saiu da monitoria.' };
     });
+
+    this.invalidarCaches();
+    return resultado;
+  }
+
+  private invalidarCaches(incluirSolicitacoes = false): void {
+    this.cache.invalidarPorPrefixo('monitorias:');
+
+    if (incluirSolicitacoes) {
+      this.cache.invalidarPorPrefixo('solicitacoes:');
+    }
   }
 }

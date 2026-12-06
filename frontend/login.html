@@ -36,7 +36,10 @@
                                 <input type="password" id="senha" name="senha" class="form-control inputCard"><br>
                             </div>
                             <div class="d-flex flex-wrap gap-2">
-                                <input type="submit" class="btn btn-success" value="Entrar">
+                                <button type="submit" id="loginSubmit" class="btn btn-success">
+                                    <span data-submit-label>Entrar</span>
+                                    <span class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span>
+                                </button>
                                 <input type="button" class="btn btn-secondary" value="Cadastrar-se"
                                     onclick="window.location.href='./cadastro.html'">
                             </div>
