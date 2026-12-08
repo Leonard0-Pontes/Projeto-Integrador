@@ -166,77 +166,163 @@ O banco relacional em **PostgreSQL** é composto por cinco entidades principais 
 
 ## Como Executar o Projeto
 
+O projeto pode ser executado de duas formas: com o banco PostgreSQL em Docker e a aplicação rodando diretamente no computador (recomendado para desenvolvimento), ou com os três serviços totalmente conteinerizados. As duas opções utilizam a mesma API e o mesmo schema Prisma.
+
 ### Pré-requisitos
+
 - [Git](https://git-scm.com/)
-- [Docker](https://www.docker.com/) e [Docker Compose](https://docs.docker.com/compose/) *(recomendado)*
-- [Node.js](https://nodejs.org/) (v18 ou superior, caso execute fora do Docker)
+- [Node.js 22.12 ou superior](https://nodejs.org/) e npm, para executar frontend e backend fora do Docker
+- [Docker](https://www.docker.com/) com Docker Compose v2, para disponibilizar o PostgreSQL ou executar todos os serviços em contêineres
 
 ### 1. Clonar o repositório
+
 ```bash
 git clone https://github.com/Leonard0-Pontes/Projeto-Integrador.git
 cd Projeto-Integrador
 ```
 
-### 2. Configurar variáveis de ambiente
-Crie um arquivo `.env` na raiz (ou no diretório do backend, conforme a estrutura de pastas) tomando como base o `.env.example`:
+### 2. Desenvolvimento local (frontend e backend no computador)
 
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/gerenciador_monitoria?schema=public"
-JWT_SECRET="sua_chave_secreta_jwt"
-PORT=3000
-```
+Nesta opção, somente o PostgreSQL é executado em Docker. O NestJS e o frontend são iniciados pelo Node.js.
 
-### 3. Executar com Docker (Recomendado)
-Suba todos os serviços (Frontend, Backend e PostgreSQL) com um único comando:
+#### 2.1. Iniciar o PostgreSQL
+
+Na raiz do projeto, execute:
 
 ```bash
-docker-compose up --build -d
+docker compose up -d db
 ```
 
-Caso precise aplicar as migrations do Prisma no contêiner do backend:
+O banco `monitoria` ficará disponível em `localhost:5434`. O usuário e a senha locais definidos pelo Compose são `postgres` e `postgres`.
+
+#### 2.2. Configurar e iniciar o backend
+
+Em um terminal, execute:
+
 ```bash
-docker-compose exec backend npx prisma migrate deploy
+cd back-end
+npm ci
+cp .env.example .env
 ```
 
-### 4. Executar localmente (sem Docker)
-```bash
-# Instalar dependências
-npm install
+O arquivo `back-end/.env.example` já contém as URLs compatíveis com o PostgreSQL local. Confira se `DATABASE_URL` e `DATABASE_URL_UNPOOLED` apontam para `localhost:5434/monitoria`. O arquivo `.env` é local e não deve ser enviado ao Git.
 
-# Executar migrations do banco de dados PostgreSQL
+Gere o cliente Prisma, aplique as migrations e inicie a API:
+
+```bash
+npx prisma generate
 npx prisma migrate dev
-
-# Iniciar o servidor em modo de desenvolvimento
 npm run start:dev
 ```
+
+A API ficará disponível em `http://localhost:3000`. Mantenha esse terminal aberto.
+
+#### 2.3. Configurar e iniciar o frontend
+
+Em outro terminal, na raiz do projeto:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+A interface ficará disponível em `http://localhost:5173`. O arquivo `frontend/config.js` já identifica o acesso por `localhost` ou `127.0.0.1` e direciona as requisições para `http://localhost:3000`.
+
+#### 2.4. Endereços locais
+
+| Serviço | Endereço |
+| :--- | :--- |
+| Frontend | `http://localhost:5173` |
+| Backend (API) | `http://localhost:3000` |
+| Swagger | `http://localhost:3000/docs` |
+| OpenAPI JSON | `http://localhost:3000/docs-json` |
+| PostgreSQL | `localhost:5434` |
+
+### 3. Executar tudo com Docker Compose
+
+Também é possível iniciar PostgreSQL, backend e frontend em contêineres. Na raiz do projeto, execute:
+
+```bash
+docker compose up --build -d
+```
+
+O backend aguarda o healthcheck do PostgreSQL e executa as migrations configuradas antes de iniciar. Nesta modalidade, as URLs de conexão são internas à rede Docker (`db:5432`); não use `localhost:5434` dentro do contêiner do backend.
+
+| Serviço | Endereço no computador |
+| :--- | :--- |
+| Frontend | `http://localhost:8080` |
+| Backend (API) | `http://localhost:3000` |
+| Swagger | `http://localhost:3000/docs` |
+| PostgreSQL | `localhost:5434` |
+
+Para acompanhar os logs:
+
+```bash
+docker compose logs -f backend
+docker compose logs -f frontend
+```
+
+Para parar os serviços sem apagar os dados do banco:
+
+```bash
+docker compose down
+```
+
+Para apagar também o volume e todos os dados locais do PostgreSQL:
+
+```bash
+docker compose down -v
+```
+
+**Atenção:** `docker compose down -v` remove permanentemente os dados armazenados no volume local `pgdata`.
+
+### 4. Variáveis de ambiente e diferença entre local e deploy
+
+- **Execução local fora do Docker:** o backend lê `back-end/.env`. Use `localhost:5434` nas duas variáveis de conexão, pois a porta `5434` é a publicada pelo Compose no computador.
+- **Execução com Docker Compose:** o próprio `docker-compose.yml` fornece as variáveis aos contêineres. O backend acessa o banco pelo nome do serviço (`db`) e pela porta interna `5432`.
+- **Deploy:** mantenha as variáveis de ambiente já configuradas na plataforma de hospedagem, apontando para o PostgreSQL Neon. A seleção do adaptador Prisma já existente continua utilizando o adaptador Neon quando a URL contém `neon.tech` e o adaptador PostgreSQL para conexões locais.
+
+Não copie as URLs internas do Docker (`db:5432`) para o `.env` utilizado pelo backend executado diretamente no computador. Da mesma forma, não utilize `localhost` como host do PostgreSQL dentro de um contêiner.
 
 ---
 
 ## Documentação da API (Swagger)
 
-Com a aplicação em execução, a documentação interativa dos endpoints REST pode ser acessada diretamente no navegador através da rota do Swagger:
+Com o backend em execução, a documentação interativa dos endpoints REST pode ser acessada em:
 
 ```text
-http://localhost:3000/api
+http://localhost:3000/docs
 ```
 
-Por meio dessa interface é possível inspecionar os schemas de requisição/resposta e testar as rotas autenticadas utilizando o token JWT (`Bearer Token`).
+O documento OpenAPI em JSON está disponível em `http://localhost:3000/docs-json`. Para testar rotas protegidas, execute `POST /auth/login`, copie o `accessToken` retornado e informe o token na opção **Authorize** do Swagger. A interface acrescenta o prefixo `Bearer` automaticamente.
 
 ---
 
 ## Testes Automatizados
 
-O projeto conta com verificação estática de código e suítes de testes automatizados:
+### Backend
+
+Execute os comandos a partir da pasta `back-end/`:
 
 ```bash
-# Análise estática de código (Lint)
 npm run lint
+npm test
+npm run test:e2e
+```
 
-# Testes unitários e de integração da API (Jest)
-npm run test
+### Frontend
 
-# Testes ponta a ponta da interface web (Cypress)
-npx cypress open
+O Cypress utiliza `http://localhost:5173` como endereço-base. Inicie o frontend em outro terminal (`cd frontend && npm run dev`) e execute, a partir da pasta `frontend/`:
+
+```bash
+npm run test:e2e
+```
+
+Para abrir o Cypress em modo interativo:
+
+```bash
+npm run test:e2e:open
 ```
 
 ---
