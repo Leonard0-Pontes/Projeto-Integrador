@@ -5,6 +5,15 @@ const disciplinas = [
     { id: 3, nome: 'Cálculo I' },
 ];
 
+function dataSaoPauloComDeslocamento(dias) {
+    const hoje = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+    const data = new Date(`${hoje}T00:00:00.000Z`);
+    data.setUTCDate(data.getUTCDate() + dias);
+    return data.toISOString().slice(0, 10);
+}
+
 function visitarSolicitacoes(respostaSolicitacoes = []) {
     cy.intercept('GET', `${API_URL}/disciplina`, {
         statusCode: 200,
@@ -26,9 +35,9 @@ function visitarSolicitacoes(respostaSolicitacoes = []) {
     cy.wait('@solicitacoes');
 }
 
-function preencherSolicitacao() {
+function preencherSolicitacao(dataPreferida = dataSaoPauloComDeslocamento(1)) {
     cy.get('#assunto').type('  Dúvida sobre funções  ');
-    cy.get('#data').type('2026-12-10');
+    cy.get('#data').type(dataPreferida);
     cy.get('#disciplinaId').select('3');
     cy.get('#horario').type('14:30');
     cy.get('#modalidade').select('Online');
@@ -38,6 +47,7 @@ function preencherSolicitacao() {
 describe('Criação de solicitações', () => {
     it('carrega disciplinas e envia os dados normalizados da solicitação', () => {
         let chamadasLista = 0;
+        const dataPreferida = dataSaoPauloComDeslocamento(1);
 
         cy.intercept('GET', `${API_URL}/disciplina`, {
             statusCode: 200,
@@ -55,7 +65,7 @@ describe('Criação de solicitações', () => {
                         id: 31,
                         assunto: 'Dúvida sobre funções',
                         status: 'Pendente',
-                        preferencia_data: '2026-12-10T00:00:00.000Z',
+                        preferencia_data: `${dataPreferida}T00:00:00.000Z`,
                         preferencia_horario: '2026-01-01T14:30:00.000Z',
                     }],
             });
@@ -76,7 +86,7 @@ describe('Criação de solicitações', () => {
         cy.wait('@listaSolicitacoes');
 
         cy.get('#disciplinaId').find('option').should('have.length', 2);
-        preencherSolicitacao();
+        preencherSolicitacao(dataPreferida);
         cy.get('#criarSolicita').submit();
 
         cy.wait('@criarSolicitacao').then(({ request }) => {
@@ -84,7 +94,7 @@ describe('Criação de solicitações', () => {
             expect(request.body).to.deep.equal({
                 disciplina_id: 3,
                 assunto: 'Dúvida sobre funções',
-                data_preferida: '2026-12-10',
+                data_preferida: dataPreferida,
                 horario_preferido: '14:30',
                 modalidade_preferida: 'Online',
                 descricao: 'Preciso revisar o conteúdo.',
@@ -115,6 +125,25 @@ describe('Criação de solicitações', () => {
 
         cy.wait('@criarSolicitacao');
         cy.get('#assunto').should('have.value', '  Dúvida sobre funções  ');
+    });
+
+    it('impede o envio da solicitação para uma data passada', () => {
+        const hoje = dataSaoPauloComDeslocamento(0);
+        const dataPassada = dataSaoPauloComDeslocamento(-1);
+        cy.intercept('POST', `${API_URL}/solicitacoes`).as('criarSolicitacao');
+
+        visitarSolicitacoes();
+        preencherSolicitacao(dataPassada);
+
+        cy.get('#data').should('have.attr', 'min', hoje);
+        cy.get('#data').then(campo => {
+            expect(campo[0].validity.rangeUnderflow).to.equal(true);
+        });
+        cy.get('#criarSolicita button[type="submit"]').click();
+        cy.get('@criarSolicitacao.all').should('have.length', 0);
+        cy.get('#criarSolicita').then(formulario => {
+            expect(formulario[0].checkValidity()).to.equal(false);
+        });
     });
 
     it('não envia o formulário quando os campos obrigatórios estão vazios', () => {
